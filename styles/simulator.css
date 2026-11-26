@@ -17,21 +17,21 @@
 .mori-preview .mp-wheel-cell{position:relative;min-width:0}.mori-preview .mp-wheel-clear{position:absolute;right:0;top:0;z-index:2;padding:0 3px;min-height:18px;line-height:18px;font-size:14px}.mori-preview .mp-wheel-cell .mp-wheel-slot{width:100%}
 
 /* Compact simulator roster and visible stat grid. */
-.mori-preview .sim-layout{grid-template-columns:minmax(224px, .95fr) minmax(270px,1.2fr) minmax(355px,1.8fr);gap:12px}
+.mori-preview .sim-layout{grid-template-columns:minmax(150px,.65fr) minmax(0,1.75fr) minmax(290px,1.15fr);gap:12px}
 .mori-preview .sim-layout>*{padding:12px}
 .mori-preview .sim-actor-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:8px}
 .mori-preview .sim-actor-grid button{padding:2px;gap:2px;min-width:0;line-height:1.15}
-.mori-preview .sim-actor-grid .mp-thumb,.mori-preview .sim-actor-grid .mp-thumb-fallback{width:100%!important;height:auto!important;max-width:88px;aspect-ratio:1;object-fit:contain}
+.mori-preview .sim-actor-grid .mp-thumb,.mori-preview .sim-actor-grid .mp-thumb-fallback{width:100%!important;height:auto!important;max-width:62px;aspect-ratio:1;object-fit:contain}
 .mori-preview .sim-actor-grid small{line-height:1.2;overflow-wrap:anywhere}
-.mori-preview .sim-results{container-type:inline-size}
-.mori-preview .sim-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
-@container (min-width:510px){.mori-preview .sim-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mori-preview .sim-results .sim-stat-card{border:1px solid var(--mp-line);border-radius:6px;padding:9px;min-width:0}
-.mori-preview .sim-stat-card summary{display:flex;flex-direction:column;align-items:start;gap:3px;min-height:54px;font-size:12px}
-.mori-preview .sim-stat-card summary b{font-size:20px;color:var(--mp-primary);font-variant-numeric:tabular-nums}
-.mori-preview .sim-stat-card p,.mori-preview .sim-direct-effect p{display:flex;justify-content:space-between;gap:5px;font-size:12px;line-height:1.3}
-.mori-preview .sim-stat-card p span,.mori-preview .sim-direct-effect p span{white-space:nowrap;font-variant-numeric:tabular-nums}
-.mori-preview .sim-direct-effect{padding:9px;border-top:1px solid var(--mp-line)}
+.mori-preview .sim-stat-list{border-top:1px solid var(--mp-line)}
+.mori-preview .sim-stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;border-bottom:1px solid var(--mp-line);align-items:start}
+.mori-preview .sim-results .sim-stat-entry{min-width:0;border:0;border-radius:0;background:transparent;padding:7px 0}
+.mori-preview .sim-stat-entry summary{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:5px;min-height:0;font-size:12px;line-height:1.4}
+.mori-preview .sim-stat-entry summary span{min-width:0;overflow-wrap:anywhere}
+.mori-preview .sim-stat-entry summary b{font-size:13px;white-space:nowrap;color:var(--mp-primary);font-variant-numeric:tabular-nums}
+.mori-preview .sim-stat-entry p,.mori-preview .sim-direct-effect p{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:1.35}
+.mori-preview .sim-stat-entry p span,.mori-preview .sim-direct-effect p span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mori-preview .sim-direct-effect{padding:7px 0;border-top:1px solid var(--mp-line);font-size:12px}
 .mori-preview .sim-soul-check{display:flex;gap:5px;align-items:center;font-size:12px;margin:4px 0 0}
 .mori-preview .sim-extra-field{display:block;margin:8px 0}
 .mori-preview .sim-equipped-wheels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -47,5 +47,5 @@
 .mori-preview .sim-wheel-catalog small{font-size:10px;line-height:1.2}
 .mori-preview .sim-wheel-art{position:relative;display:inline-flex;justify-content:center}
 .mori-preview .sim-wheel-ribbon{position:absolute;top:45%;left:0;right:0;background:#fff;color:#7D4256;font-size:11px;font-weight:700}
-@media(max-width:1100px){.mori-preview .sim-layout{grid-template-columns:minmax(200px,.8fr) minmax(0,1.2fr)}.mori-preview .sim-results{grid-column:1/-1}}
-@media(max-width:700px){.mori-preview .sim-layout{grid-template-columns:minmax(0,1fr)}.mori-preview .sim-layout>*{padding:10px}.mori-preview .sim-actor-grid .mp-thumb,.mori-preview .sim-actor-grid .mp-thumb-fallback{max-width:74px}.mori-preview .sim-wheel-search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mori-preview .sim-wheel-search button{grid-column:1/-1}.mori-preview .sim-wheel-catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mori-preview .sim-wheel-catalog button{padding:3px}.mori-preview .sim-wheel-art .mp-thumb,.mori-preview .sim-wheel-art .mp-thumb-fallback{max-width:100%;height:auto!important;aspect-ratio:224/454}}
+@media(max-width:1000px){.mori-preview .sim-layout{grid-template-columns:minmax(150px,.65fr) minmax(0,1.75fr)}.mori-preview .sim-results{grid-column:1/-1}}
+@media(max-width:700px){.mori-preview .sim-layout{grid-template-columns:minmax(0,1fr)}.mori-preview .sim-layout>*{padding:10px}.mori-preview .sim-actor-grid .mp-thumb,.mori-preview .sim-actor-grid .mp-thumb-fallback{max-width:52px}.mori-preview .sim-wheel-search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mori-preview .sim-wheel-search button{grid-column:1/-1}.mori-preview .sim-wheel-catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mori-preview .sim-wheel-catalog button{padding:3px}.mori-preview .sim-wheel-art .mp-thumb,.mori-preview .sim-wheel-art .mp-thumb-fallback{max-width:100%;height:auto!important;aspect-ratio:224/454}}
