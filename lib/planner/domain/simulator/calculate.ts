@@ -6,6 +6,7 @@ import {calculateCovenant, mainValue, subValue} from '../covenant.ts';
 import {validateRecordedGrowth} from '../growth.ts';
 import {actorRules,argValue} from './passive-rules.ts';
 import type {SimContext} from './passive-rules.ts';
+import {threePiece,sixPiece,covenantSetSource} from './set-rules.ts';
 export type SimStatId = 'CON'|'ATK'|'DEF'|StatId;
 export const SIM_STATS:SimStatId[]=['CON','ATK','DEF',...STAT_IDS];
 export const SUB_KEYS:Record<StatId,string>={crit:'CritRate',critDmg:'CritDamage',mastery:'RealmMastery',amp:'DamageAmplification',aliemus:'AliemusRegen',keyflare:'KeyflareRegen',sigil:'SigilYield',resist:'DeathResistance'};
@@ -25,7 +26,7 @@ export function validateSim(input:SimInput,catalog:Catalog):string[]{
  const issues:string[]=[];if(!actorForUI(catalog,input.actorId))issues.push('각성체를 다시 선택하십시오.');
  if(input.progression.level!==null&&!integer(input.progression.level,1,90))issues.push('레벨은 1~90입니다.');
  if(!integer(input.exalt,0,15))issues.push('계령은 0~15입니다.');
- const c=input.context;if(c&&(c.edify!==undefined&&!integer(c.edify,0,5)||c.affinity!==undefined&&!integer(c.affinity,0,Number.MAX_SAFE_INTEGER)||c.lemurians!==undefined&&!integer(c.lemurians,0,3)||c.realm!==undefined&&!['off','mixed','pure'].includes(c.realm)||c.teamKeyflare!==undefined&&(!finite(c.teamKeyflare)||c.teamKeyflare<0)))issues.push('돌파·친밀도·팀 조건 입력이 유효하지 않습니다.');
+ const c=input.context;if(c&&(c.cocoonTentacles!==undefined&&!integer(c.cocoonTentacles,0,10)||c.affinity!==undefined&&!integer(c.affinity,0,Number.MAX_SAFE_INTEGER)||c.lemurians!==undefined&&!integer(c.lemurians,0,3)||c.realm!==undefined&&!['off','mixed','pure'].includes(c.realm)||c.teamKeyflare!==undefined&&(!finite(c.teamKeyflare)||c.teamKeyflare<0)))issues.push('친밀도·세트·팀 조건 입력이 유효하지 않습니다.');
  try{validateRecordedGrowth(input.actorId,input.progression,catalog);}catch{issues.push('특성 또는 스킬 레벨이 유효하지 않습니다.');}
  const w=input.wheels.filter((x):x is SimWheel=>!!x);
  if(w.some(x=>catalog.items[x.id]?.kind!=='wheel'||!integer(x.exalt,0,15)))issues.push('명륜 또는 계령이 유효하지 않습니다.');
@@ -37,7 +38,7 @@ export function validateSim(input:SimInput,catalog:Catalog):string[]{
 // Known portions only. No unverified passive, progression or set rule is silently zeroed.
 export function calculateSim(input:SimInput,catalog:Catalog):SimResult {
  const stats=Object.fromEntries(SIM_STATS.map(id=>[id,{knownValue:null,totalValue:null,unit:unit(id),status:'partial',contributions:[]} as StatResult])) as Record<SimStatId,StatResult>;
- const result:SimResult={stats,issues:validateSim(input,catalog),unresolved:[],skillModifiers:[],catalogVersion:catalog.version,ruleVersion:'growth-passives-2'};
+ const result:SimResult={stats,issues:validateSim(input,catalog),unresolved:[],skillModifiers:[],catalogVersion:catalog.version,ruleVersion:'growth-passives-3'};
  const add=(id:SimStatId,source:string,value:number,reference:string,confidence:Contribution['confidence']='source-recorded')=>{if(!finite(value))return;const s=stats[id];s.knownValue=round((s.knownValue??0)+value);s.contributions.push({source,value,reference,confidence});};
  if(result.issues.length)return result;
  const actor=actorForUI(catalog,input.actorId)!;
@@ -48,10 +49,10 @@ export function calculateSim(input:SimInput,catalog:Catalog):SimResult {
  const level=input.progression.level;
  const bonus=potential===undefined?null:argValue(potentialRow,'Arg1',potential);
  const soulBonus=input.environment==='astral-reign'&&soul!==null?argValue(soulRow,'Arg1',soul):0;
- const edify=input.context?.edify??(level!==null&&level>=60?5:level===1?0:null);
+ const edify=level===null?null:Math.min(5,Math.floor((level-1)/10));
  if(bonus===null)result.unresolved.push('기초 능력치 잠재력 미입력');
  if(input.environment==='astral-reign'&&soul===null)result.unresolved.push('영혼 단련 레벨 미입력');
- if(edify===null)result.unresolved.push('Lv.1 이후 돌파 횟수 미입력: 기본 세부 스탯 및 계령 증가분만 표시');
+ if(edify===null)result.unresolved.push('레벨 미입력: 육성 성장분 제외');
  for(const id of ['CON','ATK','DEF'] as const){
    const g=row(actor.statScaling)[id],b=actor.primaryScalingBase;
    if(level!==null&&finite(g)&&finite(b)){
@@ -66,13 +67,16 @@ export function calculateSim(input:SimInput,catalog:Catalog):SimResult {
    const key=SUB_KEYS[id],v=row(actor.substatsLv1)[key],g=row(actor.substatScaling)[key];
    if(finite(v))add(id,'원본 Lv.1 기준값',v,actor.id);else result.unresolved.push(id+': 초기값 없음');
    if(finite(g)&&g!==0){
-     if(edify!==null&&edify>0)add(id,'돌파 성장분',g*edify,actor.id);
+     if(edify!==null&&edify>0)add(id,'레벨 성장분',g*edify,actor.id);
      if(input.exalt>3)add(id,'계령 4~15 성장분',g*(input.exalt-3),actor.id);
    }else if(!finite(g))result.unresolved.push(id+': 성장 계수 없음');
  }
  for(const [i,w] of input.wheels.entries()){if(!w)continue;const item=catalog.items[w.id],sid=item.sourceId||'',key=catalog.wheelSources[sid]?.mainstatKey,id=WHEEL_KEYS[key],v=wheelMainValue(sid,w.exalt,catalog);if(id&&v&&v.unit===unit(id))add(id,`명륜 ${i+1} 주 옵션`,v.value,sid);else result.unresolved.push(`${w.id}: 주 옵션 또는 단위 확인 필요`);result.unresolved.push(`${w.id}: 명륜 성능 효과의 상시/조건부 보정 미검증`);}
- if(input.preset){const p=input.preset;const context:RecordState={decks:[],inventory:{[input.actorId]:{owned:true,exalt:input.exalt}},covenants:{presets:[{...p,status:'owned'}]},bonds:input.bond?{[p.id]:input.actorId}:{}};const totals=calculateCovenant(p,{data:context,catalog,forCharacterId:input.actorId});for(const [source,vector] of [['비밀계약 주 옵션',totals.mainBase],['비밀계약 부 옵션',totals.subCurrent],['결속 증가분',totals.bondBonus]] as const)for(const id of STAT_IDS){const v=vector[id];if(v!==undefined&&v!==0)add(id,source,v,p.id);}result.unresolved.push('비밀계약 세트 효과의 스탯 보정 미검증');}
+ if(input.preset){const p=input.preset;const context:RecordState={decks:[],inventory:{[input.actorId]:{owned:true,exalt:input.exalt}},covenants:{presets:[{...p,status:'owned'}]},bonds:input.bond?{[p.id]:input.actorId}:{}};const totals=calculateCovenant(p,{data:context,catalog,forCharacterId:input.actorId});for(const [source,vector] of [['비밀계약 주 옵션',totals.mainBase],['비밀계약 부 옵션',totals.subCurrent],['결속 증가분',totals.bondBonus]] as const)for(const id of STAT_IDS){const v=vector[id];if(v!==undefined&&v!==0)add(id,source,v,p.id);}const sid=covenantSetSource(p,catalog);for(const id of STAT_IDS){const v=threePiece(p,catalog)[id];if(v!==undefined&&v!==0)add(id,'비밀계약 3세트',v,sid);}}
  actorRules(input,catalog,result,add,soul,soulRow);
+ // Snapshot after character conversions. Six-piece effects are display-only
+ // stat contributions and never feed character conversions or one another.
+ if(input.preset){const p=input.preset,sid=covenantSetSource(p,catalog);const base=Object.fromEntries(STAT_IDS.map(id=>[id,stats[id].knownValue??0]));const bonus=sixPiece(p,catalog,base,input.context);for(const id of STAT_IDS){const v=bonus[id];if(v!==undefined&&v!==0)add(id,'비밀계약 6세트',v,sid);}}
  // The current model computes personal out-of-combat stats and documented
  // contributions. Unmodelled gear/set rules and battle effects are not zero.
  return result;

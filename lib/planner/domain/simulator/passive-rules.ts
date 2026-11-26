@@ -2,7 +2,8 @@ import type {Catalog, EffectNode, StatId} from '../types.ts';
 import type {SimInput, SimStatId, Contribution, SimResult} from './calculate.ts';
 
 export interface SimContext {
- edify?:number; // Additional growth stages after the first recorded Lv.1 stage.
+ edify?:number; // Legacy saved input; no longer used in calculations.
+ cocoonTentacles?:number;
  affinity?:number;
  lemurians?:number;
  realm?:'off'|'mixed'|'pure';

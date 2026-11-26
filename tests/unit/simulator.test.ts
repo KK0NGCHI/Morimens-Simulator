@@ -55,3 +55,29 @@ test('all registered effect rules resolve to catalog records and are active only
  }
  for(const r of Object.values(catalog.records).filter(r=>r.family==='passive'))assert.ok(passiveCategory(r),r.id);
 });
+
+import {threePiece,sixPiece} from '../../lib/planner/domain/simulator/set-rules.ts';
+test('all 21 covenant 3-piece effects use the recorded stat amount',()=>{
+ const expected=[['mastery',12],['aliemus',2.4],['crit',4.8],['critDmg',7.2],['crit',4.8],['resist',16.8],['resist',16.8],['mastery',12],['keyflare',7.2],['amp',7.2],['mastery',12],['aliemus',2.4],['keyflare',7.2],['critDmg',7.2],['sigil',3.6],['resist',25.2],['amp',4.8],['sigil',3.6],['keyflare',7.2],['amp',4.8],['crit',7.2]] as const;
+ for(let i=0;i<expected.length;i++){const [id,v]=expected[i],p=preset();p.setId=idFor('covenant-'+String(i+1).padStart(4,'0'));assert.deepEqual(threePiece(p,catalog),{[id]:v});}
+});
+test('Mouchette: 3-piece resistance enters passive conversion but 6-piece resistance never feeds it',()=>{
+ const x=virtualInput(actorForEffect('enlighten.mouchette.mist-realm-traveler'),catalog);x.exalt=1;x.progression.level=90;
+ const before=calculateSim(x,catalog);x.preset=preset();x.preset.setId=idFor('covenant-0006');const after=calculateSim(x,catalog);
+ const resistWithoutSix=after.stats.resist.knownValue!-25;
+ assert.equal(after.stats.resist.contributions.find(c=>c.source==='비밀계약 3세트')?.value,16.8);
+ assert.equal(after.stats.resist.contributions.find(c=>c.source==='비밀계약 6세트')?.value,25);
+ assert.equal(after.stats.crit.contributions.find(c=>c.reference==='enlighten.mouchette.mist-realm-traveler')?.value,Number((resistWithoutSix*.15).toFixed(8)));
+ assert.equal(after.stats.critDmg.contributions.find(c=>c.reference==='enlighten.mouchette.mist-realm-traveler')?.value,Number((resistWithoutSix*.15).toFixed(8)));
+ assert.ok(after.stats.resist.knownValue!>before.stats.resist.knownValue!);
+});
+test('six-piece conditional stat contributions do not become other stat categories',()=>{
+ const p=preset();p.setId=idFor('covenant-0004');assert.deepEqual(sixPiece(p,catalog,{}),{crit:30});
+ p.setId=idFor('covenant-0014');assert.deepEqual(sixPiece(p,catalog,{}),{crit:35,critDmg:35});
+ p.setId=idFor('covenant-0015');assert.deepEqual(sixPiece(p,catalog,{resist:125}),{resist:-100});
+ p.setId=idFor('covenant-0021');assert.deepEqual(sixPiece(p,catalog,{},{cocoonTentacles:7}),{critDmg:56});
+ p.setId=idFor('covenant-0009');assert.deepEqual(sixPiece(p,catalog,{}),{});
+});
+test('level growth is automatic and ignores old stored edify overrides',()=>{
+ const x=virtualInput('c1',catalog);for(const [level,stage] of [[1,0],[10,0],[11,1],[20,1],[21,2],[50,4],[51,5],[60,5],[90,5]]){x.progression.level=level;x.context={edify:0};const r=calculateSim(x,catalog);assert.equal(r.stats.crit.contributions.find(c=>c.source==='레벨 성장분')?.value??0,1.6*stage);}
+});
