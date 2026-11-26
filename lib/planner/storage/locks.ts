@@ -1,7 +1,7 @@
 export interface WriteLock {mode:'web-locks'|'limited';run<T>(task:()=>Promise<T>):Promise<T>;otherWriterActive?():boolean;close?():void}
 
 export function createBrowserWriteLock(namespace='morimens:planner'):WriteLock {
-  if(typeof navigator!=='undefined'&&navigator.locks)return {mode:'web-locks',run:task=>navigator.locks.request(namespace+'-write',{mode:'exclusive'},task)};
+  if(typeof navigator!=='undefined'&&navigator.locks)return {mode:'web-locks',async run<T>(task:()=>Promise<T>):Promise<T>{return await navigator.locks.request(namespace+'-write',{mode:'exclusive'},task);}};
   // Advisory presence detection only. This is not a cross-tab atomic lock.
   const id=crypto.randomUUID(),peers=new Map<string,number>();let queue:Promise<unknown>=Promise.resolve();
   const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel(namespace+'-presence'):null;
