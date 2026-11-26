@@ -1,0 +1,105 @@
+import React from 'react';
+import type { EffectNode, Item } from '../../lib/planner/domain/types.ts';
+import { semanticEffectLines } from './korean-effects.ts';
+import { buildVocabulary, namedCardControls } from './effect-keywords.ts';
+import type { EffectVocabulary } from './effect-keywords.ts';
+import { imagePath } from './model.ts';
+import type { PreviewModel } from './model.ts';
+export class Thumb extends React.Component<{model:PreviewModel;item?:Item;size?:number;alt?:string;wide?:boolean;support?:boolean;blocked?:boolean},{failed:string|null}>{
+ state={failed:null as string|null};
+ render(){const {model,item,size=48,alt='',support=false,blocked=false}=this.props;const path=imagePath(model,item);const style={width:size,height:item?.kind==='wheel'?Math.round(size*454/224):size,flexShrink:0};
+  if(blocked)return <span className="mp-thumb-fallback mp-locked-art" style={style} aria-hidden="true"><svg viewBox="0 0 32 32" width="40%" height="40%" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="7" y="14" width="18" height="13" rx="2"/><path d="M11 14V9a5 5 0 0 1 10 0v5M16 19v3"/></svg></span>;
+  if(support)return <span className="mp-thumb-fallback mp-support-art" style={style} aria-hidden="true"><svg viewBox="0 0 64 64" width="60%" height="60%" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="25" cy="21" r="9"/><path d="M9 49v-5c0-10 8-15 16-15s16 5 16 15v5M43 13a8 8 0 0 1 0 16m3 5c7 1 11 6 11 13v2"/></svg></span>;
+  return path&&this.state.failed!==path?<img className="mp-thumb" style={style} src={path} alt={alt} onError={()=>this.setState({failed:path})}/>:<span className="mp-thumb-fallback" style={style} aria-label={item?'이미지 없음':undefined} aria-hidden={!item}>{item?'◇':'+'}</span>;
+ }
+}
+export function PageHeading({ eyebrow, title, description, action }: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    action?: React.ReactNode;
+}) { return <header className="mp-page-heading">
+        <div>
+
+          <h1>
+            {title}
+          </h1>
+
+        </div>
+        {action && <div className="mp-heading-action">
+          {action}
+        </div>}
+      </header>; }
+export function StepSlider({ label, min, max, value, onChange, locked = false, nullable = false, compact = false, ariaLabel }: {
+    label: string;
+    ariaLabel?: string;
+    min: number;
+    max: number;
+    value: number | null;
+    onChange: (n: number | null) => void;
+    locked?: boolean;
+    nullable?: boolean;
+    compact?: boolean;
+}) {
+    const current = value ?? min;
+    return <div className={'mp-slider' + (compact ? ' mp-compact' : '')}>
+        <div className="mp-slidervalue">
+          <span>
+            {label}
+          </span>
+          <output>
+            {`${current} / ${max}`}
+            {locked ? ' · 고정' : ''}
+          </output>
+        </div>
+        <div className="mp-slider-track">
+          <input aria-label={ariaLabel || label} aria-valuetext={`${current} / ${max}`} type="range" min={min} max={max} step={1} value={current} disabled={locked} onChange={e => onChange(Number(e.currentTarget.value))}/>
+        </div>
+        {!compact && <div className="mp-range-labels">
+          <span>
+            {min}
+          </span>
+          <span>
+            {max}
+          </span>
+        </div>}
+      </div>;
+}
+const referenceCache=new WeakMap<PreviewModel,{byOwner:Map<string,string[]>;known:Set<string>}>();
+function effectVocabulary(model?:PreviewModel,row?:EffectNode,controls:readonly {key:string;text:string}[]=[],text=""):EffectVocabulary{
+ if(!model)return buildVocabulary();
+ let cached=referenceCache.get(model);if(!cached){const index=new Map<string,string[]>();for(const r of Object.values(model.catalog.records)){if(!['skill','enlighten'].includes(r.kind||'')||!r.ownerAwakenerId)continue;const names=index.get(r.ownerAwakenerId)||[];for(const n of [r.name,model.effectName(r)])if(n&&n.length>1&&!['타격','방어','스킬 1','스킬 2','영지 각성','광기 폭발','초월 폭발','최종 법칙','Strike','Defense','Rouse','Exalt'].includes(n))names.push(n);index.set(r.ownerAwakenerId,names);}cached={byOwner:index,known:new Set([...index.values()].flat())};referenceCache.set(model,cached);}
+ const names=[...(cached.byOwner.get(row?.ownerAwakenerId||'')||[])];
+ for(const c of controls)if(cached.known.has(c.text))names.push(c.text);
+ // The catalog marks derived card references explicitly. Overlay references are only
+ // quoted if they also match a named record, not arbitrary status/mechanic labels.
+ for(const c of controls)if(c.key.startsWith('derived:')&&c.text&&!c.text.includes('['))names.push(c.text);
+ const words=buildVocabulary(model.effectTerms,names);
+ for(const n of namedCardControls(text,controls,words))words.set(n,"skill-reference");
+ for(const c of controls){const cat=words.get(c.key);if(cat&&c.text)words.set(c.text,cat);}
+ return words;
+}
+export function Effect({text,model,row,controls=[]}:{text:string;model?:PreviewModel;row?:EffectNode;controls?:readonly {key:string;text:string}[]}){
+ return <div className="mp-effect">{semanticEffectLines(text,effectVocabulary(model,row,controls,text)).map((line,i)=><p key={i}>{line.map((part,j)=>part.category==='text'?part.text:<span className={'mp-effect-'+part.category} key={j}>{part.text}</span>)}</p>)}</div>;
+}
+export function EffectDescription({model,row,level,parent,templateOwner}:{model:PreviewModel;row:EffectNode;level?:number;parent?:EffectNode;templateOwner?:EffectNode}){if(row.family==='soulforge_aptitude'&&level===0)return null;const r=model.resolver.resolve(row,level,parent,templateOwner);return <Effect text={r.text} model={model} row={row.ownerAwakenerId?row:parent||row} controls={r.semanticControls}/>;}
+export function Selector({ label, value, onChange, options, ariaLabel }: {
+    label: string;
+    ariaLabel?: string;
+    value: string;
+    onChange: (v: string) => void;
+    options: {
+        value: string;
+        label: string;
+        disabled?: boolean;
+    }[];
+}) { return <label className="mp-field">
+        <span>
+          {label}
+        </span>
+        <select aria-label={ariaLabel || label} value={value} onChange={e => onChange(e.currentTarget.value)}>
+          {options.map(o => <option key={o.value} value={o.value} disabled={o.disabled}>
+            {o.label}
+          </option>)}
+        </select>
+      </label>; }

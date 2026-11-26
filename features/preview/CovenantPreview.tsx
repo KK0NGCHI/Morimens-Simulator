@@ -1,0 +1,283 @@
+import React from 'react';
+import { STAT_IDS } from '../../lib/planner/domain/types.ts';
+import type { EffectNode, Part, PlannerV4, Preset, StatId, SubOption } from '../../lib/planner/domain/types.ts';
+import { calculateCovenant, mainValue, subValue } from '../../lib/planner/domain/covenant.ts';
+import type { Command } from '../../lib/planner/storage/commands.ts';
+import { fmt, newPreset, ROMAN, STAT_NAMES } from './model.ts';
+import type { PreviewModel } from './model.ts';
+import { EffectDescription, PageHeading, Selector, StepSlider, Thumb } from './shared.tsx';
+const STATUS = { owned: '보유', planned: '계획', unclassified: '미분류' };
+const opts = (ids: readonly StatId[]) => [{ value: '', label: '미설정' }, ...ids.map(id => ({ value: id, label: STAT_NAMES[id] }))];
+function SetEffects({ model, preset }: {
+    model: PreviewModel;
+    preset: Preset;
+}) { const source = model.catalog.items[preset.setId]?.sourceId; const row = source ? model.catalog.records[source] : undefined; const effects = row?.setEffects as (EffectNode & {
+    set: number;
+})[] | undefined; return <div className="mp-set-effects">
+        <h3>세트 효과</h3>
+        {effects?.length ? effects.map(e => <div key={e.set}>
+          <small>{e.set}세트</small>
+          <EffectDescription row={e} model={model}/>
+        </div>) : <p className="mp-muted">직접 입력 세트 또는 원본 효과 미확인</p>}
+        <small>기본 옵션 합계에는 세트 효과를 합산하지 않습니다.</small>
+      </div>; }
+function OptionField({ label, option, target, onChange }: {
+    label: string;
+    option: {
+        statId: StatId | '';
+        rank: number | null;
+    };
+    target: boolean;
+    onChange: (value: {
+        statId: StatId | '';
+        rank: number | null;
+    }) => void;
+}) { return <div className="mp-option-field">
+        <Selector label="옵션 종류" ariaLabel={label} value={option.statId} options={opts(STAT_IDS)} onChange={v => onChange({ statId: v as StatId | '', rank: v ? (option.rank ?? (target ? 8 : 1)) : null })}/>
+        {option.statId ? <>
+          <StepSlider label="단계" ariaLabel={`${label} 단계`} min={1} max={8} value={option.rank ?? 1} onChange={rank => onChange({ ...option, rank })} nullable compact/>
+          <small>옵션 수치 <b className="mp-value">
+              {fmt(subValue(option.statId, option.rank ?? 1), option.statId)}
+            </b></small>
+        </> : <small>옵션 미설정</small>}
+      </div>; }
+export function CovenantPreview({ model, data, presetId, preset, onPreset, onEdit, onSave, onDiscard, command, partIndex, onPart, guidePart, onGuidePart, guideLevel, onGuideLevel, query, onQuery, setFilter, onSetFilter, dirty, busy }: {
+    model: PreviewModel;
+    data: PlannerV4;
+    presetId: string;
+    preset: Preset | undefined;
+    onPreset: (id: string) => void;
+    onEdit: (p: Preset) => void;
+    onSave: () => void;
+    onDiscard: () => void;
+    command: (c: Command) => Promise<boolean>;
+    partIndex: number;
+    onPart: (n: number) => void;
+    guidePart: number;
+    onGuidePart: (n: number) => void;
+    guideLevel: number;
+    onGuideLevel: (n: number) => void;
+    query: string;
+    onQuery: (v: string) => void;
+    setFilter:string;
+    onSetFilter:(v:string)=>void;
+    dirty: boolean;
+    busy: boolean;
+}) {
+    const sets = Object.values(model.catalog.items).filter(i => i.kind === 'covenant');
+    const setLabel = (p: Preset) => model.catalog.items[p.setId] ? model.name(model.catalog.items[p.setId]) : p.customSet || p.setId || '미설정';
+    const create = async () => { const id = crypto.randomUUID(); if (await command({ type: 'create-preset', preset: newPreset(model.catalog, sets[0]?.id || '', id, '새 비밀계약') }))
+        onPreset(id); };
+    const customLabels=[...new Set(data.covenants.presets.filter(p=>!p.setId||!model.catalog.items[p.setId]).map(setLabel))];
+    const filterKey=(p:Preset)=>p.setId&&model.catalog.items[p.setId]?'set:'+p.setId:'custom:'+setLabel(p);
+    const list = data.covenants.presets.filter(p => (setFilter==='all'||filterKey(p)===setFilter)&& `${p.name} ${setLabel(p)} ${p.note}`.toLowerCase().includes(query.toLowerCase()));
+    const owner = preset && data.bonds[preset.id], ownerItem = owner ? model.catalog.items[owner] : undefined;
+    const projectedData = preset ? { ...data, covenants: { presets: data.covenants.presets.map(p => p.id === preset.id ? preset : p) } } : data;
+    const displayPreset = preset ? {...preset,parts:preset.parts.map(p=>({...p,upgradeLevel:p.mainStat.statId?(p.upgradeLevel??12):p.upgradeLevel,subStats:p.subStats.map(s=>({...s,rank:s.statId?(s.rank??1):null}))})) as Preset['parts']} : undefined;
+    const totals = displayPreset ? calculateCovenant(displayPreset, { data: projectedData, catalog: model.catalog, forCharacterId: owner || null }) : null;
+    const part = preset?.parts[partIndex];
+    const updatePart = (p: Part) => { if (!preset)
+        return; const next = structuredClone(preset); next.parts[partIndex] = p; onEdit(next); };
+    const changeSub = (i: number, v: SubOption) => { if (!part)
+        return; const next = structuredClone(part); next.subStats[i] = v; updatePart(next); };
+    const visibleStats = STAT_IDS.filter(id => totals && [totals.mainBase, totals.subCurrent, totals.subCurrent].some(v => Object.hasOwn(v, id)));
+    return <>
+        <PageHeading eyebrow="COVENANT / WORKSPACE" title="비밀계약 세팅" description="파츠의 주·부 옵션과 성장 목표를 편집하고 전체 수치를 비교합니다." action={<button className="mp-primary" disabled={busy} onClick={() => void create()}>＋ 새 프리셋</button>}/>
+        <div className="mp-covenant-layout">
+          <aside className="mp-panel mp-preset-list">
+            <div className="mp-row mp-between">
+              <h2>내 프리셋</h2>
+              <small>{data.covenants.presets.length}개</small>
+            </div>
+            <input aria-label="프리셋 검색" placeholder="프리셋 검색" value={query} onChange={e => onQuery(e.currentTarget.value)}/>
+            <Selector label="세트 필터" ariaLabel="프리셋 세트 필터" value={setFilter} onChange={onSetFilter} options={[{value:'all',label:'전체 세트'},...sets.map(i=>({value:'set:'+i.id,label:model.name(i)})),...customLabels.map(label=>({value:'custom:'+label,label}))]}/>
+            <div className="mp-preset-mobile">
+              <Selector label="프리셋 선택" value={list.some(p=>p.id===presetId)?presetId:""} onChange={v=>v&&onPreset(v)} options={[{value:"",label:"프리셋 선택"},...list.map(p=>({value:p.id,label:p.name}))]}/>
+            </div>
+            <div className="mp-preset-rows">
+              {list.map(p => <button key={p.id} className={'mp-preset-row' + (p.id === presetId ? ' is-selected' : '')} aria-pressed={p.id === presetId} onClick={() => onPreset(p.id)}>
+                <Thumb model={model} item={model.catalog.items[p.setId]} size={44}/>
+                <span>
+                  <b>
+                    {p.name}
+                  </b>
+                  <small>
+                    {setLabel(p)}
+                  </small>
+                  <small>
+                    {STATUS[p.status]}
+                    {data.bonds[p.id] ? ' · 결속 중' : ''}
+                  </small>
+                </span>
+              </button>)}
+              {!list.length && <p className="mp-empty">검색 결과 없음</p>}
+            </div>
+          </aside>
+          {preset && part && totals ? <>
+            <section className="mp-panel mp-preset-editor">
+              <div className="mp-row mp-between mp-wrap">
+                <div>
+                  <div className="mp-eyebrow">PRESET / {STATUS[preset.status]}</div>
+                  <h2>
+                    {preset.name}
+                  </h2>
+                </div>
+                <details className="mp-more">
+                  <summary aria-label="프리셋 관리" title="더보기"><span aria-hidden="true">···</span></summary>
+                  <div>
+                    <button onClick={async () => { const id = crypto.randomUUID(); if (await command({ type: 'clone-preset', id: preset.id, newId: id }))
+        onPreset(id); }}>복제</button>
+                    <button className="mp-danger" onClick={() => { if (window.confirm('프리셋과 결속 관계를 삭제할까요?'))
+        void command({ type: 'delete-preset', id: preset.id, confirmed: true }); }}>삭제</button>
+                  </div>
+                </details>
+              </div>
+              <div className="mp-preset-meta">
+                <Thumb model={model} item={model.catalog.items[preset.setId]} size={48}/>
+                <div>
+                  <b>
+                    {setLabel(preset)}
+                  </b>
+                  <small>{ownerItem ? `결속: ${model.name(ownerItem)} · ` : ''}{STATUS[preset.status]}</small>
+                </div>
+              </div>
+              <details className="mp-preset-settings">
+                <summary>프리셋 이름 · 세트 · 보유 상태</summary>
+                <div className="mp-preset-fields">
+                  <label className="mp-field">
+                    <span>프리셋 이름</span>
+                    <input aria-label="프리셋 이름" maxLength={200} value={preset.name} onChange={e => onEdit({ ...preset, name: e.currentTarget.value })}/>
+                  </label>
+                  <Selector label="세트 선택" value={preset.setId} onChange={v => onEdit({ ...preset, setId: v, customSet: v ? '' : preset.customSet || '직접 입력' })} options={[{ value: '', label: '직접 입력' }, ...sets.map(s => ({ value: s.id, label: model.name(s) }))]}/>
+                  {!preset.setId && <label className="mp-field">
+                    <span>직접 입력 세트명</span>
+                    <input value={preset.customSet} maxLength={200} onChange={e => onEdit({ ...preset, customSet: e.currentTarget.value })}/>
+                  </label>}
+                  {preset.status==='owned'&&<Selector label="결속 각성체" value={owner||''} options={[{value:'',label:'미결속'},...Object.values(model.catalog.items).filter(i=>i.kind==='character'&&data.inventory[i.id]?.owned).map(i=>({value:i.id,label:model.name(i)}))]} onChange={v=>{if(window.confirm('결속 관계를 변경할까요?'))void command(v?{type:'bind',characterId:v,presetId:preset.id,confirmed:true}:{type:'unbind',presetId:preset.id})}}/>}
+                  <Selector label="보유 상태" value={preset.status} onChange={v => onEdit({ ...preset, status: v as Preset['status'] })} options={Object.entries(STATUS).map(([value, label]) => ({ value, label }))}/>
+                </div>
+              </details>
+              <div className="mp-part-strip" aria-label="파츠 선택">
+                {preset.parts.map((p, i) => <button key={p.slot} aria-label={`${ROMAN[i]}번 파츠`} aria-pressed={partIndex === i} className={'mp-part-slot' + (partIndex === i ? ' is-selected' : '')} onClick={() => onPart(i)}>
+                  <span className="mp-part-icon">
+                    {ROMAN[i]}
+                  </span>
+                  <b>
+                    {p.mainStat.statId ? STAT_NAMES[p.mainStat.statId] : '미설정'}
+                  </b>
+                  <small>{p.mainStat.statId ? `+${p.upgradeLevel ?? 12}` : '—'} · {p.subStats.filter(s => s.statId && s.rank !== null).length}/3</small>
+                </button>)}
+              </div>
+              <a className="mp-mobile-link" href="#mp-summary">전체 옵션 합계로 이동 ↓</a>
+              <div className="mp-row mp-between mp-wrap mp-edit-title">
+                <h2>{ROMAN[partIndex]}번 파츠 편집</h2>
+              </div>
+              <section className="mp-main-option">
+                <div className="mp-row mp-between">
+                  <h3>주 옵션</h3>
+                  <strong className="mp-value mp-large-value">
+                    {fmt(mainValue(part.mainStat.statId, part.upgradeLevel ?? 12), part.mainStat.statId || undefined)}
+                  </strong>
+                </div>
+                <div className="mp-main-fields">
+                  <Selector label="주 옵션 종류" value={part.mainStat.statId} onChange={v => updatePart({ ...part, mainStat: { statId: v as StatId | '' }, upgradeLevel: part.upgradeLevel ?? 12 })} options={opts(model.catalog.slotPools[partIndex])}/>
+                  <StepSlider label="강화 단계" min={0} max={12} value={part.upgradeLevel ?? 12} onChange={n => updatePart({ ...part, upgradeLevel: n })}/>
+                </div>
+              </section>
+              <section className="mp-sub-options">
+                <div className="mp-row mp-between">
+                  <h3>부 옵션</h3>
+
+                </div>
+                {part.subStats.map((s,i)=><div key={i} className="mp-sub-row"><b>부 옵션 {i+1}</b><OptionField label={`부 옵션 ${i+1}`} option={s} target={false} onChange={v=>changeSub(i,{...s,...v})}/></div>)}
+              </section>
+              <section className="mp-guide">
+                <h3>파츠별 주 옵션 가이드</h3>
+                <div className="mp-guide-controls">
+                  <Selector label="가이드 파츠" value={String(guidePart)} onChange={v => onGuidePart(Number(v))} options={ROMAN.map((label, i) => ({ value: String(i), label: `${label}번` }))}/>
+                  <StepSlider label="가이드 강화 단계" min={0} max={12} value={guideLevel} onChange={n => n !== null && onGuideLevel(n)} compact/>
+                </div>
+                <table className="mp-table">
+                  <thead>
+                    <tr>
+                      <th>가능한 주 옵션</th>
+                      <th>+{guideLevel} 수치</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {model.catalog.slotPools[guidePart].map(id => <tr key={id}>
+                      <td>
+                        {STAT_NAMES[id]}
+                      </td>
+                      <td>
+                        {fmt(mainValue(id, guideLevel), id)}
+                      </td>
+                    </tr>)}
+                  </tbody>
+                </table>
+              </section>
+              <section><h3>프리셋 메모</h3><textarea aria-label="프리셋 메모" value={preset.note} maxLength={10000} onChange={e=>onEdit({...preset,note:e.currentTarget.value})}/></section>
+            </section>
+            <aside className="mp-panel mp-covenant-summary" id="mp-summary">
+              <details open>
+                <summary className="mp-summary-heading">전체 옵션 수치</summary>
+
+                {ownerItem && preset.status === 'owned' && <div className="mp-bond-mini">
+                  <Thumb model={model} item={ownerItem} size={40}/>
+                  <span>
+                    <b>{model.name(ownerItem)} 결속</b>
+                    <small>주 옵션만 +50%</small>
+                  </span>
+                </div>}
+                {visibleStats.length ? <table className="mp-table">
+                  <thead>
+                    <tr>
+                      <th>옵션</th>
+                      <th>주 옵션</th><th>부 옵션</th><th>합계</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleStats.map(id => <tr key={id}>
+                      <td>
+                        {STAT_NAMES[id]}
+                      </td>
+                      <td>
+                        {fmt(totals.mainApplied[id] || 0, id)}
+                      </td>
+                      <td className="mp-value">
+                        {fmt(totals.subCurrent[id] || 0, id)}
+                      </td>
+                      <td>
+                        {fmt(totals.currentTotal[id] || 0, id)}
+                      </td>
+                    </tr>)}
+                  </tbody>
+                </table> : <p className="mp-empty">설정된 옵션이 없습니다.</p>}
+
+                <details className="mp-totals-detail">
+                  <summary>합계 세부 내역</summary>
+                  {visibleStats.map(id => <div key={id} className="mp-total-detail-row">
+                    <b>
+                      {STAT_NAMES[id]}
+                    </b>
+                    <dl>
+                      <dt>기본 주 옵션</dt>
+                      <dd>
+                        {fmt(totals.mainBase[id] || 0, id)}
+                      </dd>
+                      {ownerItem&&<><dt>결속 증가분</dt><dd>+{fmt(totals.bondBonus[id] || 0, id)}</dd><dt>적용 주 옵션</dt><dd>{fmt(totals.mainApplied[id] || 0,id)}</dd></>}
+                      <dt>현재 부 옵션</dt>
+                      <dd>
+                        {fmt(totals.subCurrent[id] || 0, id)}
+                      </dd>
+
+                    </dl>
+                  </div>)}
+                </details>
+                <SetEffects model={model} preset={preset}/>
+              </details>
+            </aside>
+          </> : <section className="mp-panel mp-empty">프리셋을 생성하거나 선택하세요.</section>}
+        </div>
+      </>;
+}

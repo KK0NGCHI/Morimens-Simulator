@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import PreviewApp from '../features/preview/PreviewApp.tsx';
+import {loadPreviewModel} from '../features/preview/model.ts';
+import '../styles/preview-tokens.css';
+import '../styles/preview-base.css';
+import '../styles/preview-layout.css';
+import '../styles/simulator.css';
+const base=new URL(import.meta.env.BASE_URL,location.origin);
+createRoot(document.getElementById('root')!).render(<PreviewApp loadModel={()=>loadPreviewModel({base:new URL('planner/data/',base),assetUrl:path=>new URL('planner/'+path,base).href,operational:true})} operational/>);

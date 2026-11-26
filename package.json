@@ -1,0 +1,34 @@
+{
+  "name": "morimens-dzone-live",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "data:build": "node scripts/build-data.mjs && node scripts/build-catalog-images.mjs",
+    "test:planner": "node --experimental-strip-types --test tests/unit/*.test.ts tests/integration/*.test.ts",
+    "prepare:static": "npm run data:build && node scripts/prepare-static.mjs",
+    "dev:static": "npm run prepare:static && vite --config vite.static.config.ts",
+    "build:static": "npm run prepare:static && vite build --config vite.static.config.ts",
+    "preview:static": "vite preview --config vite.static.config.ts",
+    "typecheck:static": "tsc --noEmit -p tsconfig.static.json",
+    "test:static-legacy": "node --experimental-strip-types --test tests/catalog-refresh.test.mjs tests/deck-realms.test.mjs tests/detail-text.test.mjs tests/live-loader.test.mjs tests/names-backend.test.mjs",
+    "dev": "npm run dev:static",
+    "build": "npm run build:static",
+    "test": "npm run test:planner && npm run test:static-legacy"
+  },
+  "dependencies": {
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "typescript": "5.9.3",
+    "vite": "8.0.13"
+  },
+  "type": "module"
+}

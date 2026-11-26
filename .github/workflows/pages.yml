@@ -1,0 +1,60 @@
+name: Static validation and Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run data:build
+      - run: npm run test:planner && npm run test:static-legacy
+      - run: python -m unittest discover -s tools -p test_catalog_editor.py
+      - run: npm run typecheck:static
+      - name: Build for repository path
+        run: |
+          repo=${GITHUB_REPOSITORY##*/}
+          if [[ "$repo" == *.github.io ]]; then export PAGES_BASE=/; else export PAGES_BASE="/$repo/"; fi
+          npm run build:static
+          node scripts/check-static-artifact.mjs
+      - name: Browser smoke on static build
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+          repo=${GITHUB_REPOSITORY##*/}
+          if [[ "$repo" == *.github.io ]]; then export PAGES_BASE=/; else export PAGES_BASE="/$repo/"; fi
+          node scripts/static-smoke.mjs
+      - name: Upload approved release
+        if: github.ref == 'refs/heads/main' && vars.PAGES_RELEASE_READY == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-static
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.PAGES_RELEASE_READY == 'true'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+{
+  "revision": 1,
+  "overrides": {
+    "awakener-0051": {
+      "name": "유우하시",
+      "version": 1
+    }
+  }
+}

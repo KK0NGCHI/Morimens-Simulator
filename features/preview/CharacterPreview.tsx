@@ -1,0 +1,281 @@
+import {orderCharacters} from '../../lib/planner/domain/character-order.ts';
+import React from 'react';
+import type { EffectNode, PlannerV4, Progression } from '../../lib/planner/domain/types.ts';
+import type { GrowthDescriptor } from '../../lib/planner/domain/growth.ts';
+import { describeGrowth } from '../../lib/planner/domain/growth.ts';
+import { actorForUI } from '../../lib/planner/domain/catalog.ts';
+import { calculateCovenant } from '../../lib/planner/domain/covenant.ts';
+import type { Command } from '../../lib/planner/storage/commands.ts';
+import { actorEffects, characterMeta, actorType, wheelOption, FAMILIES, FAMILY_NAMES, REALMS, SLOT_NAMES, SKILL_ORDER, STAT_NAMES, fmt } from './model.ts';
+import type { PreviewModel } from './model.ts';
+import { Effect, EffectDescription, PageHeading, Selector, StepSlider, Thumb } from './shared.tsx';
+import { upgradePresentation } from './upgrade-presentation.ts';
+import type { CollectionKind } from './navigation.ts';
+import {InventoryItemDialog} from './InventoryItemDialog.tsx';
+export type GrowthEdit = {
+    progression: Progression;
+    exalt: number;
+};
+const ordered = (rows: EffectNode[], order: string[], key: 'slot' | 'family') => [...rows].sort((a, b) => (order.indexOf(a[key] || '') < 0 ? 99 : order.indexOf(a[key] || '')) - (order.indexOf(b[key] || '') < 0 ? 99 : order.indexOf(b[key] || '')));
+const defaultLevel = (d: GrowthDescriptor) => d.type === 'leveled' ? d.lockedLevel ?? d.min : undefined;
+const actualLevel = (row: EffectNode, data: PlannerV4, id: string) => data.inventory[id]?.progression?.[row.kind === 'talent' ? 'talents' : 'skills'][row.id || '']?.value;
+function Profile({ model, data, id, editing = false }: {
+    model: PreviewModel;
+    data: PlannerV4;
+    id: string;
+    editing?: boolean;
+}) {
+    const item = model.catalog.items[id], actor = actorForUI(model.catalog, id), entry = data.inventory[id];
+    return <div className="mp-profile mp-panel">
+        <Thumb model={model} item={item} size={136} wide/>
+        <div className="mp-profile-info">
+          <div className="mp-row mp-wrap">
+            <span className="mp-tag">
+              {REALMS[item.realm || ''] || item.realm}
+            </span>
+            <small>{String(actor?.rarity || item.rarity || '')} / {actorType(model,id)}</small>
+          </div>
+          <h2>
+            {model.name(item)}
+          </h2>
+          <small>{actor?.name || item.name}</small>
+          <div className="mp-profile-stats">
+            <div>
+              <small>보유 상태</small>
+              <b>
+                {entry?.owned ? '보유 중' : '미보유'}
+              </b>
+            </div>
+            <div>
+              <small>실제 레벨</small>
+              <b>
+                {entry?.owned ? entry.progression?.level ?? 1 : '—'}
+              </b>
+            </div>
+            <div>
+              <small>실제 계령</small>
+              <b>
+                {entry?.owned ? `${entry.exalt}/15` : '—'}
+              </b>
+            </div>
+          </div>
+          {!editing && <small>아래 레벨 조절은 도감 열람용입니다. 보유 기록은 변경되지 않습니다.</small>}
+        </div>
+      </div>;
+}
+function ActorSelect({ model, id, onActor, owned, data }: {
+    model: PreviewModel;
+    id: string;
+    onActor: (id: string) => void;
+    owned?: boolean;
+    data: PlannerV4;
+}) { return <Selector label="각성체 선택" value={id} onChange={onActor} options={orderCharacters(Object.values(model.catalog.items).filter(i => i.kind === 'character' && (!owned || data.inventory[i.id]?.owned)),model.catalog).map(i => ({ value: i.id, label: model.name(i) }))}/>; }
+function UpgradeEffects({model,row,level,levelFor}:{model:PreviewModel;row:EffectNode;level?:number;levelFor?:(r:EffectNode)=>number|undefined}){
+ if(!row.upgrades?.length||(row.family==='soulforge_aptitude'&&level===0))return null;
+ return <div className="mp-upgrades" aria-label="강화 효과">{row.upgrades.map(u=>{
+ const result=upgradePresentation(row,u,model.catalog),source=result.source;
+ const label=source?`${source.slot?SLOT_NAMES[source.slot]||source.slot:source.family?FAMILY_NAMES[source.family]||source.family:''} · ${model.effectName(source)}`.replace(/^ · /,''):'강화 효과';
+ const effective=result.linked&&source?levelFor?.(source):level;
+ return <div className="mp-patch" key={u.id}><h4>{label}</h4>
+ {result.row&&<EffectDescription model={model} row={result.row} level={effective} parent={result.parent} templateOwner={result.templateOwner}/>}
+ {result.keywords.length>0&&<Effect model={model} text={result.keywords.map(k=>{const term=model.effectTerms?.[k.id]||model.effectTerms?.[k.id.replace(/^mechanic\./,'')]||({ 'mechanic.retain':'유지','mechanic.prepare':'준비' } as Record<string,string>)[k.id]||k.id;return term+(k.value!==undefined?' '+k.value:'');}).join(' · ')}/>}
+ {!result.row&&!result.keywords.length&&<small>연결된 효과</small>}
+ </div>;})}</div>;
+}
+function EffectBlock({ model, row, level, change, allowSlider = true, referenceLevel, levelFor }: {
+    model: PreviewModel;
+    row: EffectNode;
+    level?: number;
+    change?: (n: number) => void;
+    allowSlider?: boolean;
+    referenceLevel?: number;
+    levelFor?:(r:EffectNode)=>number|undefined;
+}) {
+    const d = describeGrowth(row, model.catalog), actual = d.type === 'leveled' ? (d.lockedLevel ?? level ?? d.min) : d.type === 'dependent-effect' ? referenceLevel : undefined;
+    return <article className="mp-effect-block">
+        <div className="mp-row mp-between mp-wrap">
+          <div>
+            <small>
+              {row.family ? FAMILY_NAMES[row.family] || row.family : SLOT_NAMES[row.slot || ''] || row.slot}
+            </small>
+            <h3>
+              {model.effectName(row)}
+            </h3>
+          </div>
+
+        </div>
+        {d.type === 'leveled' && allowSlider && change && <StepSlider label="레벨" ariaLabel={`${model.effectName(row)} 레벨`} min={d.min} max={d.max} value={actual ?? d.min} locked={d.lockedLevel !== undefined} onChange={n => n !== null && change(n)} compact/>}
+        <EffectDescription model={model} row={row} level={actual}/>
+        <UpgradeEffects model={model} row={row} level={actual} levelFor={levelFor}/>
+      </article>;
+}
+export function CodexPreview({ model, data, id, onActor, levels, onLevels, onInventory, note, onNote, onSaveNote, busy, noteDirty, onBack }: {
+    model: PreviewModel;
+    data: PlannerV4;
+    id: string;
+    onActor: (id: string) => void;
+    levels: Record<string, number>;
+    onLevels: (levels: Record<string, number>) => void;
+    onInventory: () => void;
+    note: string;
+    onNote: (v: string) => void;
+    onSaveNote: () => void;
+    busy: boolean;
+    noteDirty: boolean;
+    onBack:()=>void;
+}) {
+    const rows = actorEffects(model.catalog, id), talents = ordered(rows.filter(r => r.kind === 'talent'), FAMILIES, 'family'), skills = ordered(rows.filter(r => r.kind === 'skill'), SKILL_ORDER, 'slot'), enlightens = ordered(rows.filter(r => r.kind === 'enlighten' && r.slot !== 'OverExalt'), ['E1','E2','E3','AbsoluteAxiom'], 'slot');
+    const change = (row: EffectNode, n: number) => onLevels({ ...levels, [row.id!]: n });
+    const ref = (r: EffectNode) => { const d = describeGrowth(r, model.catalog); if(d.type!=="dependent-effect"||d.sourceIds.length!==1)return undefined;const src=model.catalog.records[d.sourceIds[0]];return levels[d.sourceIds[0]]??(src?defaultLevel(describeGrowth(src,model.catalog)):undefined); };
+    const levelFor=(r:EffectNode)=>{const d=describeGrowth(r,model.catalog);return d.type==='dependent-effect'?ref(r):d.type==='leveled'?levels[r.id!]??defaultLevel(d):undefined;};
+    return <>
+        <button className="mp-plain mp-back-collection" onClick={onBack}>← 각성체 일람</button>
+        <PageHeading eyebrow="CODEX / AWAKENER" title="각성체 도감" description="특성, 스킬, 계령 효과의 원본 설명과 성장 단계별 수치를 확인합니다." action={<ActorSelect model={model} data={data} id={id} onActor={onActor}/>}/>
+        <div className="mp-codex-layout">
+          <aside className="mp-codex-nav mp-panel">
+            <h3>상세 정보</h3>
+            {[['mp-talents', '공통 특성'], ['mp-passive', '고유 특성'], ['mp-skills', '스킬'], ['mp-enlighten', '계령 효과'], ['mp-note', '개인 메모']].filter(([key]) => key !== 'mp-passive' || talents.some(r => r.family === 'passive')).map(([key, label]) => <a key={key} href={'#' + key} onClick={e=>{e.preventDefault();document.getElementById(key)?.scrollIntoView({block:'start'});}}>
+              {label}
+            </a>)}
+            {data.inventory[id]?.owned && <button className="mp-plain" onClick={onInventory}>보유 정보 편집 ↗</button>}
+          </aside>
+          <section className="mp-codex-content">
+            <Profile model={model} data={data} id={id}/>
+            <div className="mp-codex-tools">
+              <span className="mp-tag">열람용 미리보기</span>
+              <button onClick={() => { const next = { ...levels }; rows.forEach(r => { const v = actualLevel(r, data, id); if (v !== undefined)
+        next[r.id!] = v; }); onLevels(next); }} disabled={!data.inventory[id]?.owned}>보유 레벨 불러오기</button>
+              <button className="mp-plain" onClick={() => onLevels({})}>열람값 초기화</button>
+            </div>
+            <section className="mp-panel mp-codex-section" id="mp-talents">
+              <h2>공통 특성</h2>
+
+              <div className="mp-talent-grid">
+                {talents.filter(r => r.family !== 'passive').map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={levelFor} level={levels[r.id!]} change={n => change(r, n)}/>)}
+              </div>
+            </section>
+            {talents.some(r => r.family === 'passive') && <section className="mp-panel mp-codex-section" id="mp-passive">
+              <h2>고유 특성</h2>
+              {talents.filter(r => r.family === 'passive').map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={levelFor} allowSlider={false}/>)}
+            </section>}
+            <section className="mp-panel mp-codex-section" id="mp-skills">
+              <div className="mp-row mp-between mp-wrap">
+                <h2>스킬</h2>
+                <button className="mp-plain" onClick={() => { const next = { ...levels }; skills.forEach(r => { if (describeGrowth(r, model.catalog).type === 'leveled')
+        next[r.id!] = 6; }); onLevels(next); }}>일괄 최대 레벨</button>
+              </div>
+              <div className="mp-skill-grid">
+                {skills.filter(r=>['Strike','Defense','Skill1','Skill2'].includes(r.slot||'')).map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={levelFor} level={levels[r.id!]} change={n => change(r, n)}/>)}
+              </div>
+              <div className="mp-wide-skills">{skills.filter(r=>!['Strike','Defense','Skill1','Skill2','AbsoluteAxiom'].includes(r.slot||'')).map(r=><EffectBlock key={r.id} model={model} row={r} levelFor={levelFor} level={levels[r.id!]} change={n=>change(r,n)}/>)}</div>
+            </section>
+            <section className="mp-panel mp-codex-section" id="mp-enlighten">
+              <h2>계령 효과</h2>
+
+              {enlightens.map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={levelFor} referenceLevel={ref(r)} allowSlider={false}/>)}
+            </section>
+            <section className="mp-panel" id="mp-note">
+              <div className="mp-row mp-between">
+                <h2>개인 메모</h2>
+
+              </div>
+              <textarea aria-label="개인 메모" value={note} maxLength={10000} onChange={e => onNote(e.currentTarget.value)}/>
+            </section>
+          </section>
+        </div>
+      </>;
+}
+export function CodexCollection({model,query,onQuery,onActor,realm,onRealm}:{model:PreviewModel;query:string;onQuery:(s:string)=>void;onActor:(id:string)=>void;realm:string;onRealm:(s:string)=>void}){
+ const items=orderCharacters(Object.values(model.catalog.items).filter(i=>i.kind==='character'&&(realm==='all'||i.realm===realm)&&`${model.name(i)} ${i.name}`.toLowerCase().includes(query.trim().toLowerCase())),model.catalog);
+ return <><PageHeading eyebrow="" title="각성체 도감" description=""/><section className="mp-panel mp-collection"><div className="mp-realm-tabs" role="group" aria-label="계역 필터">{[['all','전체'],...Object.entries(REALMS)].map(([key,label])=><button key={key} aria-pressed={realm===key} onClick={()=>onRealm(key)}>{label}</button>)}</div><div className="mp-collection-search"><input aria-label="도감 검색" placeholder="이름 검색" value={query} onChange={e=>onQuery(e.currentTarget.value)}/></div><div className="mp-collection-grid mp-tiles-character">{items.map(i=><article className="mp-collection-tile" key={i.id}><button onClick={()=>onActor(i.id)}><Thumb model={model} item={i} size={100}/><b>{model.name(i)}</b><small>{characterMeta(model,i.id)}</small></button></article>)}</div>{!items.length&&<p className="mp-empty">검색 결과가 없습니다.</p>}</section></>;
+}
+type InventoryProps = {
+    startDetail?:boolean;
+    kind:CollectionKind;
+    onKind:(kind:CollectionKind)=>void;
+    onBack:()=>void;
+    wheelValue:(id:string)=>number|undefined;
+    onWheel:(id:string,value:number)=>void;
+    model: PreviewModel;
+    data: PlannerV4;
+    id: string;
+    onActor: (id: string) => void;
+    edit: GrowthEdit;
+    onEdit: (v: GrowthEdit) => void;
+    onSave: () => void;
+    onDiscard: () => void;
+    onCodex: () => void;
+    command: (c: Command) => Promise<boolean>;
+    busy: boolean;
+    dirty: boolean;
+};
+export class InventoryPreview extends React.Component<InventoryProps,{query:string;onlyOwned:boolean;detailId:string|null}>{
+ state={query:"",onlyOwned:false,detailId:null as string|null};
+ render(){const {model,data,id,onActor,edit,onEdit,onSave,onDiscard,onCodex,command,busy,dirty}=this.props;
+
+    const rows = actorEffects(model.catalog, id), talents = ordered(rows.filter(r => r.kind === 'talent'), FAMILIES, 'family'), skills = ordered(rows.filter(r => r.kind === 'skill'), SKILL_ORDER, 'slot'), owned = data.inventory[id]?.owned;
+    const {query,onlyOwned}=this.state; const {kind,onKind,onBack}=this.props; const listOnly=!this.props.startDetail; const setQuery=(v:string)=>this.setState({query:v}),setOnlyOwned=(v:boolean)=>this.setState({onlyOwned:v});
+    const update = (row: EffectNode, d: GrowthDescriptor, n: number | null) => { if (!row.id || d.type !== 'leveled' || d.lockedLevel !== undefined)
+        return; const field = row.kind === 'talent' ? 'talents' : 'skills', p = structuredClone(edit.progression); if (n === null)
+        delete p[field][row.id];
+    else
+        p[field][row.id] = { state: 'recorded', value: n }; onEdit({ ...edit, progression: p }); };
+    const levelFor=(r:EffectNode):number|undefined=>{const d=describeGrowth(r,model.catalog);if(d.type==='dependent-effect'&&d.sourceIds.length===1){const src=model.catalog.records[d.sourceIds[0]];return src&&describeGrowth(src,model.catalog).type==='leveled'?edit.progression[src.kind==='talent'?'talents':'skills'][src.id!]?.value??defaultLevel(describeGrowth(src,model.catalog)):undefined;}return d.type==='leveled'?d.lockedLevel??edit.progression[r.kind==='talent'?'talents':'skills'][r.id!]?.value??d.min:undefined;};
+    const growth = (r: EffectNode) => { const d = describeGrowth(r, model.catalog); if (d.type !== 'leveled')
+        return <div key={r.id} className="mp-skill-pop"><details><summary>{model.effectName(r)}</summary><EffectDescription model={model} row={r}/></details><div className="mp-hover-effect"><EffectDescription model={model} row={r}/></div><UpgradeEffects model={model} row={r} level={levelFor(r)} levelFor={levelFor}/></div>; const field = r.kind === 'talent' ? 'talents' : 'skills'; return <div className="mp-growth-row" key={r.id}>
+        <small>{r.family ? FAMILY_NAMES[r.family] : SLOT_NAMES[r.slot || ''] || r.slot}</small>
+        <div className="mp-skill-pop"><details><summary>{model.effectName(r)}</summary><EffectDescription model={model} row={r} level={d.lockedLevel ?? edit.progression[field][r.id!]?.value ?? d.min}/></details><div className="mp-hover-effect"><EffectDescription model={model} row={r} level={d.lockedLevel ?? edit.progression[field][r.id!]?.value ?? d.min}/></div></div>
+        <StepSlider label="레벨" ariaLabel={model.effectName(r)} min={d.min} max={d.max} value={d.lockedLevel ?? edit.progression[field][r.id!]?.value ?? d.min} locked={d.lockedLevel !== undefined} nullable onChange={n => update(r, d, n)}/>
+        <UpgradeEffects model={model} row={r} level={levelFor(r)} levelFor={levelFor}/>
+      </div>; };
+    return <>
+        <PageHeading eyebrow="" title={listOnly?"보유 관리":"각성체 보유 정보"} description="" action={!listOnly&&<button className="mp-plain" onClick={onCodex}>도감 열람 ↗</button>}/>
+        <div className="mp-inventory-layout">
+          {listOnly ? <section className="mp-panel mp-collection"><div className="mp-collection-tabs" role="group" aria-label="보유 종류">{([['character','각성체'],['wheel','명륜'],['key','은열쇠']] as const).map(([k,label])=><button key={k} aria-pressed={kind===k} onClick={()=>{setQuery('');this.setState({detailId:null});onKind(k);}}>{label}</button>)}</div><div className="mp-collection-search"><input aria-label="보유 목록 검색" placeholder="이름 검색" value={query} onChange={e=>setQuery(e.currentTarget.value)}/><label><input type="checkbox" checked={onlyOwned} onChange={e=>setOnlyOwned(e.currentTarget.checked)}/> 보유</label>{kind==='wheel'&&<details><summary>SR/R 일괄 등록</summary>{['SR','R'].map(rarity=><button key={rarity} disabled={busy} onClick={()=>{const ids=Object.values(model.catalog.items).filter(i=>i.kind==='wheel'&&i.rarity===rarity).map(i=>i.id);if(confirm(`${rarity} 명륜 ${ids.length}종을 계령 15로 등록합니까?`))void command({type:'bulk-wheels',ids});}}>{rarity} 전체</button>)}</details>}{kind==='key'&&<button className="mp-plain mp-bulk-keys" disabled={busy||Object.values(model.catalog.items).filter(i=>i.kind==='key').every(i=>data.inventory[i.id]?.owned)} onClick={()=>void command({type:'bulk-keys',ids:Object.values(model.catalog.items).filter(i=>i.kind==='key').map(i=>i.id)})}>은열쇠 일괄 선택</button>}</div><div className={'mp-collection-grid mp-inventory-tiles mp-tiles-'+kind}>{orderCharacters(Object.values(model.catalog.items).filter(i=>i.kind===kind&&(!onlyOwned||data.inventory[i.id]?.owned)&&model.name(i).toLowerCase().includes(query.toLowerCase())),model.catalog).map(i=>{const isOwned=!!data.inventory[i.id]?.owned;return <article className={'mp-collection-tile mp-inventory-tile'+(isOwned?'':' is-unowned')} key={i.id}>
+          <div className="mp-inventory-tile-art"><button className="mp-tile-art-button" aria-label={`${model.name(i)} 세부 정보`} onClick={()=>kind==='character'?onActor(i.id):this.setState({detailId:i.id})}><Thumb model={model} item={i} size={100}/></button><label className="mp-owned-check" title={`${model.name(i)} 보유`}><input type="checkbox" aria-label={`${model.name(i)} 보유`} checked={isOwned} disabled={busy} onChange={e=>void command({type:'set-owned',id:i.id,owned:e.currentTarget.checked,confirmed:true})}/></label></div>
+          <button className="mp-tile-caption" onClick={()=>kind==='character'?onActor(i.id):this.setState({detailId:i.id})} title={model.name(i)}><b>{model.name(i)}</b><small>{kind==='character'?characterMeta(model,i.id):kind==='wheel'?wheelOption(model,i.id):''}</small></button>
+          {kind!=='key'&&<div className="mp-tile-exalt">{isOwned?<StepSlider label="계령" ariaLabel={`${model.name(i)} 계령`} min={0} max={15} value={this.props.wheelValue(i.id)??data.inventory[i.id].exalt} onChange={v=>v!==null&&this.props.onWheel(i.id,v)} compact/>:<span className="mp-exalt-placeholder" aria-hidden="true"/>}</div>}
+          </article>;})}</div>{this.state.detailId&&model.catalog.items[this.state.detailId]?.kind===kind&&<InventoryItemDialog model={model} data={data} item={model.catalog.items[this.state.detailId]} exalt={this.props.wheelValue(this.state.detailId)} busy={busy} onOwned={owned=>void command({type:'set-owned',id:this.state.detailId!,owned,confirmed:true})} onExalt={value=>this.props.onWheel(this.state.detailId!,value)} onClose={()=>this.setState({detailId:null})}/>}</section> : <>
+          <button className="mp-plain mp-back-collection" onClick={onBack}>← 보유 목록</button>
+          <section className="mp-inventory-content">
+            <Profile model={model} data={data} id={id} editing/>
+
+            <div className="mp-row mp-between mp-wrap mp-inventory-actions">
+              <button onClick={() => { void command({ type: 'set-owned', id, owned: !owned, confirmed: true }); }}>
+                {owned ? '보유 해제' : '보유 등록'}
+              </button>
+            </div>
+            {!owned ? <div className="mp-panel mp-empty">보유 등록 후 육성 정보를 입력할 수 있습니다.</div> : <>
+              <section className="mp-panel">
+                <h2>기본 육성</h2>
+                <div className="mp-basic-growth">
+                  <label className="mp-field">
+                    <span>각성체 레벨 (1~90)</span>
+                    <input aria-label="각성체 레벨" type="number" min={1} max={90} step={1} value={edit.progression.level ?? ''} onChange={e => onEdit({ ...edit, progression: { ...edit.progression, level: e.currentTarget.value === '' ? null : Number(e.currentTarget.value) } })}/>
+                  </label>
+                  <StepSlider label="각성체 계령" min={0} max={15} value={edit.exalt} onChange={n => n !== null && onEdit({ ...edit, exalt: n })}/>
+                </div>
+              </section>
+              <section className="mp-panel">
+                <h2>공통 특성</h2>
+
+                <div className="mp-inventory-talents">{talents.filter(r=>r.family!=='passive').map(growth)}</div>
+              </section>
+              {talents.some(r=>r.family==='passive')&&<section className="mp-panel"><h2>고유 특성</h2>{talents.filter(r=>r.family==='passive').map(r=><article className="mp-passive-readonly" key={r.id}><h3>{model.effectName(r)}</h3><EffectDescription model={model} row={r}/><UpgradeEffects model={model} row={r} levelFor={levelFor}/></article>)}</section>}
+              <section className="mp-panel">
+                <div className="mp-row mp-between mp-wrap">
+                  <h2>스킬 레벨</h2>
+                  <button className="mp-plain" onClick={() => { const p = structuredClone(edit.progression); skills.forEach(r => { if (describeGrowth(r, model.catalog).type === 'leveled')
+        p.skills[r.id!] = { state: 'recorded', value: 6 }; }); onEdit({ ...edit, progression: p }); }}>일괄 최대 레벨</button>
+                </div>
+                <div className="mp-growth-grid">
+                  {skills.map(growth)}
+                </div>
+              </section>
+            </>}
+          </section>
+          </>}
+        </div>
+      </>;
+}
+}
