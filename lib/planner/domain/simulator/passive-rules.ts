@@ -102,7 +102,7 @@ export function actorRules(input:SimInput,catalog:Catalog,result:SimResult,add:A
  conversion('enlighten.doresain.feasts-overture','critDmg',['crit'],.1,'식전 의례');
  conversion('talent.clementine.hive-resonance','keyflare',['crit','critDmg'],.35,'군체 감응');
  conversion('enlighten.mouchette.mist-realm-traveler','resist',['crit','critDmg'],.15,'안개 속의 여행자');
- for(const r of rows){if(!r.id||!activeEffect(r,input.exalt))continue;const mods=PASSIVE_MODIFIERS[r.id]||[];mods.forEach((rule,i)=>{const v=value(rule.stat);out(i===0?r.id:r.id+':'+i,v===null?null:v*rule.factor+(rule.offset??0),rule.unit??'',rule.description);});}
+ for(const r of rows){const id=r.id;if(!id||!activeEffect(r,input.exalt))continue;const mods=PASSIVE_MODIFIERS[id]||[];mods.forEach((rule,i)=>{const v=value(rule.stat);out(i===0?id:id+':'+i,v===null?null:v*rule.factor+(rule.offset??0),rule.unit??'',rule.description);});}
  // Realm transformations are a separate scenario: never add them to the personal
  // equipment totals or stack different realm transforms together.
  const realm=rows.find(r=>r.id&&REALM_PASSIVES[r.id]);

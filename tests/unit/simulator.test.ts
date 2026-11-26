@@ -45,3 +45,13 @@ test('Astral Reign applies common growth and Ryker-specific stats only in the se
  assert.equal(astral.stats.crit.knownValue!-normal.stats.crit.knownValue!,20);assert.equal(Number((astral.stats.sigil.knownValue!-normal.stats.sigil.knownValue!).toFixed(8)),80);
  assert.equal(astral.stats.ATK.knownValue,Math.ceil(normal.stats.ATK.knownValue!*1.3-1e-9));
 });
+
+import {PASSIVE_MODIFIERS,DIRECT_PASSIVES,REALM_PASSIVES,activeEffect,passiveCategory} from '../../lib/planner/domain/simulator/passive-rules.ts';
+test('all registered effect rules resolve to catalog records and are active only at the required exalt',()=>{
+ for(const id of new Set([...Object.keys(PASSIVE_MODIFIERS),...DIRECT_PASSIVES,...Object.keys(REALM_PASSIVES)])){
+  const r=catalog.records[id];assert.ok(r?.ownerAwakenerId,id);assert.ok(activeEffect(r,15),id);
+  if(r.kind==='enlighten')assert.equal(activeEffect(r,0),false,id);
+  else assert.equal(r.family,'passive',id);
+ }
+ for(const r of Object.values(catalog.records).filter(r=>r.family==='passive'))assert.ok(passiveCategory(r),r.id);
+});
