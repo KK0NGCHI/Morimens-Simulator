@@ -18,8 +18,8 @@ function SetEffects({ model, preset }: {
         {effects?.length ? effects.map(e => <div key={e.set}>
           <small>{e.set}세트</small>
           <EffectDescription row={e} model={model}/>
-        </div>) : <p className="mp-muted">직접 입력 세트 또는 원본 효과 미확인</p>}
-        <small>기본 옵션 합계에는 세트 효과를 합산하지 않습니다.</small>
+        </div>) : <p className="mp-muted">등록된 세트 효과가 없습니다.</p>}
+        <small>기본 옵션 합계에는 세트 효과가 포함되지 않습니다.</small>
       </div>; }
 function OptionField({ label, option, target, onChange }: {
     label: string;
@@ -277,7 +277,7 @@ export function CovenantPreview({ model, data, presetId, preset, onPreset, onEdi
                 <SetEffects model={model} preset={preset}/>
               </details>
             </aside>
-          </> : <section className="mp-panel mp-empty">프리셋을 생성하거나 선택하세요.</section>}
+          </> : <section className="mp-panel mp-empty">프리셋을 만들거나 선택해 주세요.</section>}
         </div>
       </>;
 }

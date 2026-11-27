@@ -7,7 +7,6 @@ import {StoragePanel} from './StoragePanel.tsx';
 import type {SimMode} from '../../lib/planner/domain/simulator/session.ts';
 import {sharesExalt,ownedExalt} from '../../lib/planner/domain/shared-exalt.ts';
 import type { Json, PlannerV4, Preset, Progression } from '../../lib/planner/domain/types.ts';
-import { enforceFixedGrowth } from '../../lib/planner/domain/growth.ts';
 import type { Selection } from '../../lib/planner/domain/deck-rules.ts';
 import type { Command } from '../../lib/planner/storage/commands.ts';
 import type { Snapshot } from '../../lib/planner/storage/repository.ts';
@@ -73,7 +72,7 @@ export default class PreviewApp extends React.Component<{
         this.autosave?.dispose();
         this.autosave = new AutoSaveController(model.repository,()=>{if(this.mounted)this.forceUpdate();},message=>{if(this.mounted)this.setState({message,error:!!message});});
         this.unsubscribe = model.repository.subscribe(() => this.setState({ snapshot: model.repository.getSnapshot() }));
-        this.setState({ model, snapshot: model.repository.getSnapshot(), loadingError: model.repository.getSnapshot().confirmed?'':'검수용 저장 기록을 읽지 못했습니다. 원문은 보존했습니다.' });
+        this.setState({ model, snapshot: model.repository.getSnapshot(), loadingError: model.repository.getSnapshot().confirmed?'':'저장된 개인 기록을 불러오지 못했습니다. 기존 원문 데이터는 그대로 보존됩니다.' });
     }
     catch (e) {
         if (this.mounted)
@@ -104,10 +103,11 @@ export default class PreviewApp extends React.Component<{
     navigate = (page:Page) => { if(page==='deck')this.go({page,deckId:this.state.deckId});else if(page==='inventory')this.go({page,kind:this.state.inventoryKind});else if(page==='codex')this.go(this.state.codexKind==='character'?{page}:{page,kind:this.state.codexKind});else if(page==='sim')this.go({page,mode:this.state.simMode,actorId:this.state.simActorId});else this.go({page,presetId:this.state.presetId}); };
     actor = (actorId:string) => {if(this.state.page==='inventory')this.go({page:'inventory',kind:'character',actorId});else this.go({page:'codex',actorId});};
     preset = (presetId:string) => this.go({page:'covenant',presetId});
+    openSimulator = (actorId:string, owned:boolean) => this.go({page:'sim', mode:owned?'owned':'virtual', actorId});
     command = (command:Command):Promise<boolean> => this.autosave?.command(command) ?? Promise.resolve(false);
     stage = (key:string,value:Json,command:Command,delay=500)=>this.autosave?.stage(key,value,command,delay);
     discard = (_key:string)=>{};
-    exportPending = ()=>{const raw=this.autosave?.exportPending();if(!raw)return;const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='morimens-preview-unsaved.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    exportPending = ()=>{const raw=this.autosave?.exportPending();if(!raw)return;const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='morimens-unsaved.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     render() {
         const { model, snapshot, page, actorId, deckId, target, deckQuery, levels, presetId, partIndex, guidePart, guideLevel, presetQuery, message, error, loadingError } = this.state;
         const data = snapshot?.confirmed;
@@ -115,14 +115,14 @@ export default class PreviewApp extends React.Component<{
         if (!model || !snapshot || !data)
             return <main className="mori-preview mp-loading">
         <div className="mp-panel">
-          <div className="mp-eyebrow">MORIMENS / P3 PREVIEW</div>
+          <div className="mp-eyebrow">{this.props.operational ? 'MORIMENS' : 'MORIMENS / PREVIEW'}</div>
           <h1>
-            {loadingError ? '데이터 로딩 실패' : '게임 데이터 확인 중'}
+            {loadingError ? '데이터 불러오기 실패' : '게임 데이터 확인 중'}
           </h1>
           <p>
-            {loadingError || '원본 manifest 및 해시를 검증하고 있습니다.'}
+            {loadingError || '카탈로그 데이터를 불러오고 있습니다.'}
           </p>
-          {loadingError && <button onClick={() => { this.setState({ loadingError: '' }); void this.start(); }}>다시 시도</button>}
+          {loadingError && <button className="mp-primary" onClick={() => { this.setState({ loadingError: '' }); void this.start(); }}>다시 시도</button>}
         </div>
       </main>;
         const validActor=model.catalog.items[actorId]?.kind==='character';
@@ -141,26 +141,25 @@ export default class PreviewApp extends React.Component<{
         const noteDraft = this.autosave?.value(noteKey);
         const note = noteDraft !== undefined ? String(noteDraft) : data.notes[id] || '';
         const busy = snapshot.status === 'saving';
-        const drafts = Object.keys(snapshot.editorDrafts).length;
         return <div className="mori-preview">
         <header className="mp-header"><nav aria-label="메인 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav></header>
         <main className="mp-page">
           {message && <p role="status" className={'mp-feedback ' + (error ? 'mp-warning mp-error' : '')}>
             {message} {error&&<button onClick={()=>void this.autosave?.flushAll()}>다시 저장</button>} {error&&this.autosave?.dirty&&<button onClick={this.exportPending}>입력값 내보내기</button>}
           </p>}
-          {snapshot.archiveHealth.status === 'degraded' && <p role="alert" className="mp-warning">보관 자료 일부가 누락되었거나 손상되었습니다. 완전한 백업을 생성할 수 없습니다.</p>}
+          {snapshot.archiveHealth.status === 'degraded' && <p role="alert" className="mp-warning">보관 자료 일부가 누락되었거나 손상되어 완전한 백업을 생성할 수 없습니다.</p>}
           {page === 'deck' && <DeckPreview model={model} data={data} deckId={deckId} onDeck={v => this.go({page:'deck',deckId:v})} target={target&&!data.decks.some(d=>d.id===target.deckId)?{deckId:data.decks[0].id,kind:'character',index:0,slot:0}:target} onTarget={v => this.setState({ target: v, deckQuery: '',deckRealm:'all' }, () => { if (v && window.innerWidth <= 1000)
             document.querySelector('.mp-picker')?.scrollIntoView({ block: 'start' }); })} realm={this.state.deckRealm} onRealm={v=>this.setState({deckRealm:v})} query={deckQuery} onQuery={v => this.setState({ deckQuery: v })} command={this.command} onCodex={v => this.go({page:'codex',actorId:v})} busy={busy}/>} 
           {page==='codex'&&<CodexTabs kind={this.state.codexKind} onKind={kind=>this.go(kind==='character'?{page:'codex'}:{page:'codex',kind})}/>}
           {page==='codex'&&this.state.codexKind!=='character'&&<OtherCodex model={model} data={data} kind={this.state.codexKind} itemId={this.state.codexItemId} onItem={itemId=>this.go({page:'codex',kind:this.state.codexKind as Exclude<CodexKind,'character'>,itemId})} note={String(this.autosave?.value('note:'+this.state.codexItemId)??data.notes[this.state.codexItemId||'']??'')} onNote={value=>{const id=this.state.codexItemId;if(id)this.stage('note:'+id,value,{type:'set-note',id,value});}}/>}
           {page === 'codex' && this.state.codexKind==='character' && (!this.state.codexDetail||!validActor) && <CodexCollection model={model} realm={this.state.codexRealm} onRealm={v=>this.setState({codexRealm:v})} query={this.state.codexQuery} onQuery={v=>this.setState({codexQuery:v})} onActor={this.actor}/>}
-          {page === 'codex' && this.state.codexKind==='character' && this.state.codexDetail && validActor && <CodexPreview model={model} data={data} id={id} onActor={this.actor} levels={levels} onLevels={v => this.setState({ levels: v })} onInventory={() => this.go({page:'inventory',kind:'character',actorId:id})} onBack={()=>this.go({page:'codex'})} note={note} onNote={v => this.stage(noteKey,v,{type:"set-note",id,value:v})} onSaveNote={()=>{}} busy={busy} noteDirty={!!noteDraft}/>} 
-          {page === 'inventory' && <InventoryPreview startDetail={this.state.inventoryDetail&&validActor} kind={this.state.inventoryKind} onKind={kind=>this.go({page:'inventory',kind})} onBack={()=>this.go({page:'inventory',kind:'character'})} wheelValue={pendingExalt} onWheel={setExalt} model={model} data={data} id={id} onActor={this.actor} edit={edit} onEdit={v => {if(v.exalt!==edit.exalt)setExalt(id,v.exalt);if(JSON.stringify(v.progression)!==JSON.stringify(edit.progression))this.stage(growthKey,v.progression as unknown as Json,{type:"set-progression",id,value:v.progression});}} onSave={()=>{}} onDiscard={() => this.discard(growthKey)} onCodex={() => this.go({page:'codex',actorId:id})} command={this.command} busy={busy} dirty={!!growthDraft}/>} 
+          {page === 'codex' && this.state.codexKind==='character' && this.state.codexDetail && validActor && <CodexPreview model={model} data={data} id={id} onActor={this.actor} levels={levels} onLevels={v => this.setState({ levels: v })} onInventory={() => this.go({page:'inventory',kind:'character',actorId:id})} onSimulator={()=>this.openSimulator(id,!!data.inventory[id]?.owned)} onBack={()=>this.go({page:'codex'})} note={note} onNote={v => this.stage(noteKey,v,{type:"set-note",id,value:v})} onSaveNote={()=>{}} busy={busy} noteDirty={!!noteDraft}/>} 
+          {page === 'inventory' && <InventoryPreview startDetail={this.state.inventoryDetail&&validActor} kind={this.state.inventoryKind} onKind={kind=>this.go({page:'inventory',kind})} onBack={()=>this.go({page:'inventory',kind:'character'})} wheelValue={pendingExalt} onWheel={setExalt} model={model} data={data} id={id} onActor={this.actor} edit={edit} onEdit={v => {if(v.exalt!==edit.exalt)setExalt(id,v.exalt);if(JSON.stringify(v.progression)!==JSON.stringify(edit.progression))this.stage(growthKey,v.progression as unknown as Json,{type:"set-progression",id,value:v.progression});}} onSave={()=>{}} onDiscard={() => this.discard(growthKey)} onCodex={() => this.go({page:'codex',actorId:id})} onSimulator={()=>this.openSimulator(id,!!data.inventory[id]?.owned)} command={this.command} busy={busy} dirty={!!growthDraft}/>} 
           {page === 'sim' && <SimulatorPage model={model} data={data} mode={this.state.simMode} actorId={this.state.simActorId} onNavigate={(mode,actorId)=>this.go({page:'sim',mode,actorId})} operational={!!this.props.operational}/>}
-          {page === 'covenant' && <CovenantPreview model={model} data={data} presetId={selected?.id || ''} preset={p} onPreset={this.preset} onEdit={v=>{if(data.bonds[v.id]&&v.status!=='owned'&&!window.confirm('보유 상태 변경 시 기존 결속을 해제합니다.'))return;this.stage(pk,v as unknown as Json,{type:'update-preset',preset:v,confirmed:true});}} onSave={()=>{}} onDiscard={() => this.discard(pk)} command={this.command} partIndex={partIndex} onPart={v => this.setState({ partIndex: v, guidePart: v })} guidePart={guidePart} onGuidePart={v => this.setState({ guidePart: v })} guideLevel={guideLevel} onGuideLevel={v => this.setState({ guideLevel: v })} query={presetQuery} onQuery={v => this.setState({ presetQuery: v })} setFilter={this.state.presetSetFilter} onSetFilter={v=>this.setState({presetSetFilter:v})} dirty={!!pd} busy={busy}/>}
-          {this.props.operational&&<details className="mp-settings"><summary>개인 기록 및 출처</summary><StoragePanel model={model} snapshot={snapshot} flush={()=>this.autosave?.flushAll()??Promise.resolve()}/><a href="./planner/credits.html" target="_blank" rel="noreferrer">자료 출처 및 라이선스</a></details>}
+          {page === 'covenant' && <CovenantPreview model={model} data={data} presetId={selected?.id || ''} preset={p} onPreset={this.preset} onEdit={v=>{if(data.bonds[v.id]&&v.status!=='owned'&&!window.confirm('보유 상태를 변경하면 기존 결속이 해제됩니다. 계속할까요?'))return;this.stage(pk,v as unknown as Json,{type:'update-preset',preset:v,confirmed:true});}} onSave={()=>{}} onDiscard={() => this.discard(pk)} command={this.command} partIndex={partIndex} onPart={v => this.setState({ partIndex: v, guidePart: v })} guidePart={guidePart} onGuidePart={v => this.setState({ guidePart: v })} guideLevel={guideLevel} onGuideLevel={v => this.setState({ guideLevel: v })} query={presetQuery} onQuery={v => this.setState({ presetQuery: v })} setFilter={this.state.presetSetFilter} onSetFilter={v=>this.setState({presetSetFilter:v})} dirty={!!pd} busy={busy}/>}
+          {this.props.operational&&<details className="mp-settings"><summary>개인 기록 관리 및 출처</summary><StoragePanel model={model} snapshot={snapshot} flush={()=>this.autosave?.flushAll()??Promise.resolve()}/><p className="mp-credits-link"><a href="./planner/credits.html" target="_blank" rel="noreferrer">자료 출처 및 라이선스 ↗</a></p></details>}
         </main>
-        <nav className="mp-mobile-nav" aria-label="모바일 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{key==='sim'?'스탯':label}</button>)}</nav>
+        <nav className="mp-mobile-nav" aria-label="모바일 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav>
       </div>;
     }
 }

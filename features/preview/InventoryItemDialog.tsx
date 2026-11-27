@@ -17,6 +17,6 @@ export class InventoryItemDialog extends React.Component<Props>{
  <div className="mp-row mp-between"><h2>{model.name(item)}</h2><button className="mp-plain" aria-label="세부 정보 닫기" onClick={onClose}>×</button></div>
  <div className="mp-item-dialog-profile"><Thumb model={model} item={item} size={88}/><div><small>{item.rarity||''}</small><label className="mp-dialog-owned"><input type="checkbox" checked={owned} disabled={busy} onChange={e=>onOwned(e.currentTarget.checked)}/> 보유</label>{item.kind==='wheel'&&<><p>{wheelMeta(model,{...data,inventory:{...data.inventory,[item.id]:{owned:true,exalt}}},item.id)}</p></>}</div></div>
  {item.kind==='wheel'&&owned&&<StepSlider label="계령" ariaLabel={`${model.name(item)} 팝업 계령`} min={0} max={15} value={exalt} onChange={v=>v!==null&&onExalt(v)}/> }
- {item.kind==='wheel'&&row?<EffectDescription model={model} row={row} level={wheelEffectRank(exalt)}/>:keyText?<Effect model={model} text={keyText}/>:<p>효과 정보 없음</p>}
+ {item.kind==='wheel'&&row?<EffectDescription model={model} row={row} level={wheelEffectRank(exalt)}/>:keyText?<Effect model={model} text={keyText}/>:<p className="mp-muted">등록된 효과 정보가 없습니다.</p>}
  </dialog>;}
 }

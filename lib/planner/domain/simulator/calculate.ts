@@ -23,15 +23,15 @@ const row=(x:unknown):Record<string,unknown>=>x&&typeof x==='object'&&!Array.isA
 const round=(v:number)=>Number(v.toFixed(8));
 export function primaryBase(base:number,level:number,growth:number):number {if(!finite(base)||!finite(growth)||!integer(level,1,90))throw Error('invalid_primary_inputs');const v=(base+level)*growth;return Math.ceil(v-1e-9);}
 export function validateSim(input:SimInput,catalog:Catalog):string[]{
- const issues:string[]=[];if(!actorForUI(catalog,input.actorId))issues.push('각성체를 다시 선택하십시오.');
- if(input.progression.level!==null&&!integer(input.progression.level,1,90))issues.push('레벨은 1~90입니다.');
- if(!integer(input.exalt,0,15))issues.push('계령은 0~15입니다.');
- const c=input.context;if(c&&(c.cocoonTentacles!==undefined&&!integer(c.cocoonTentacles,0,10)||c.affinity!==undefined&&!integer(c.affinity,0,Number.MAX_SAFE_INTEGER)||c.lemurians!==undefined&&!integer(c.lemurians,0,3)||c.realm!==undefined&&!['off','mixed','pure'].includes(c.realm)||c.teamKeyflare!==undefined&&(!finite(c.teamKeyflare)||c.teamKeyflare<0)))issues.push('친밀도·세트·팀 조건 입력이 유효하지 않습니다.');
+ const issues:string[]=[];if(!actorForUI(catalog,input.actorId))issues.push('각성체를 다시 선택해 주세요.');
+ if(input.progression.level!==null&&!integer(input.progression.level,1,90))issues.push('레벨은 1~90 범위로 입력해 주세요.');
+ if(!integer(input.exalt,0,15))issues.push('계령은 0~15 범위로 입력해 주세요.');
+ const c=input.context;if(c&&(c.cocoonTentacles!==undefined&&!integer(c.cocoonTentacles,0,10)||c.affinity!==undefined&&!integer(c.affinity,0,Number.MAX_SAFE_INTEGER)||c.lemurians!==undefined&&!integer(c.lemurians,0,3)||c.realm!==undefined&&!['off','mixed','pure'].includes(c.realm)||c.teamKeyflare!==undefined&&(!finite(c.teamKeyflare)||c.teamKeyflare<0)||c.sixPieceActive!==undefined&&typeof c.sixPieceActive!=='boolean'))issues.push('친밀도·세트·팀 조건 입력이 유효하지 않습니다.');
  try{validateRecordedGrowth(input.actorId,input.progression,catalog);}catch{issues.push('특성 또는 스킬 레벨이 유효하지 않습니다.');}
  const w=input.wheels.filter((x):x is SimWheel=>!!x);
- if(w.some(x=>catalog.items[x.id]?.kind!=='wheel'||!integer(x.exalt,0,15)))issues.push('명륜 또는 계령이 유효하지 않습니다.');
- if(w.length===2&&w[0].id===w[1].id)issues.push('동일 명륜 중복 장착 불가');
- if(w.length===2&&w.every(x=>catalog.items[x.id]?.rarity==='SSR'&&x.exalt<15))issues.push('SSR 명륜 2장 중 하나는 계령 15여야 합니다.');
+ if(w.some(x=>catalog.items[x.id]?.kind!=='wheel'||!integer(x.exalt,0,15)))issues.push('명륜 또는 계령 값이 유효하지 않습니다.');
+ if(w.length===2&&w[0].id===w[1].id)issues.push('같은 명륜은 중복 장착할 수 없습니다.');
+ if(w.length===2&&w.every(x=>catalog.items[x.id]?.rarity==='SSR'&&x.exalt<15))issues.push('SSR 명륜을 2장 장착하려면 그중 1장의 계령이 15여야 합니다.');
  if(input.preset){const p=input.preset;if(p.parts.length!==6||new Set(p.parts.map(x=>x.slot)).size!==6||p.parts.some(x=>!integer(x.slot,1,6)||x.subStats.length!==3||(x.mainStat.statId&&(!catalog.slotPools[x.slot-1]?.includes(x.mainStat.statId)||mainValue(x.mainStat.statId,x.upgradeLevel)===null))||x.subStats.some(s=>s.statId&&subValue(s.statId,s.rank)===null)))issues.push('비밀계약 파츠 또는 옵션 수치가 유효하지 않습니다.');}
  return issues;
 }

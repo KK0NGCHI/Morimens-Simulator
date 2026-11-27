@@ -81,3 +81,32 @@ test('six-piece conditional stat contributions do not become other stat categori
 test('level growth is automatic and ignores old stored edify overrides',()=>{
  const x=virtualInput('c1',catalog);for(const [level,stage] of [[1,0],[10,0],[11,1],[20,1],[21,2],[50,4],[51,5],[60,5],[90,5]]){x.progression.level=level;x.context={edify:0};const r=calculateSim(x,catalog);assert.equal(r.stats.crit.contributions.find(c=>c.source==='레벨 성장분')?.value??0,1.6*stage);}
 });
+
+import {parseSession,ownedSelectionWarnings} from '../../lib/planner/domain/simulator/session.ts';
+test('parseSession roundtrips valid sessions and rejects malformed payloads',()=>{
+ const valid=blankSession();valid.mode='virtual';valid.virtual=virtualInput('c1',catalog);
+ const parsed=parseSession(JSON.stringify(valid));assert.deepEqual(parsed,valid);
+ assert.throws(()=>parseSession('{bad json'));
+ assert.throws(()=>parseSession(JSON.stringify({...valid,schemaVersion:2})));
+ assert.throws(()=>parseSession(JSON.stringify({...valid,owned:{...valid.owned,wheelIds:['w1']}})));
+});
+test('ownedSelectionWarnings reports unowned wheels and deleted or non-owned presets without mutating state',()=>{
+ const s=state();s.inventory.c1={owned:true,exalt:0,progression:initialProgression('c1',catalog)};
+ const planned=preset('p-planned','planned');s.covenants.presets.push(planned);
+ const before=JSON.stringify(s);
+ const w1=Object.values(catalog.items).find(i=>i.kind==='wheel')!.id;
+ const warnings=ownedSelectionWarnings({actorId:'c1',wheelIds:[w1,null],presetId:'p-planned',environment:'normal'},s,catalog);
+ assert.equal(warnings.length,2);
+ assert.equal(JSON.stringify(s),before);
+});
+test('sixPiece respects explicit conditional toggle and passive rules avoid abbreviated stat labels',()=>{
+ const p=preset();p.setId=idFor('covenant-0004');
+ assert.deepEqual(sixPiece(p,catalog,{},{sixPieceActive:false}),{});
+ p.setId=idFor('covenant-0014');
+ assert.deepEqual(sixPiece(p,catalog,{},{sixPieceActive:false}),{});
+ p.setId=idFor('covenant-0021');
+ assert.deepEqual(sixPiece(p,catalog,{},{cocoonTentacles:5,sixPieceActive:false}),{});
+ for(const mods of Object.values(PASSIVE_MODIFIERS))for(const mod of mods){
+  assert.ok(!/치확|치피|피증|영숙|죽저/.test(mod.description),mod.description);
+ }
+});
