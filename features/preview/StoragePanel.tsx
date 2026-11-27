@@ -60,7 +60,7 @@ export class StoragePanel extends React.Component<Props,{message:string;isError:
   const ownedCount=(kind:'character'|'wheel'|'key')=>data?Object.entries(data.inventory).filter(([id,v])=>v?.owned&&model.catalog.items[id]?.kind===kind).length:0;
   return <section className="mp-panel mp-storage-panel">
    <div className="mp-row mp-between mp-wrap">
-    <h3>개인 기록 관리</h3>
+    <h3>백업</h3>
     {data&&<div className="mp-storage-summary">
      <span className="mp-tag">각성체 {ownedCount('character')}</span>
      <span className="mp-tag">명륜 {ownedCount('wheel')}</span>

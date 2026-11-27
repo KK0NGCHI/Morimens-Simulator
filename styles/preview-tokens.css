@@ -27,6 +27,7 @@
   --mp-lh-compact: 1.25;
   --mp-lh-tight: 1.35;
   --mp-lh-body: 1.5;
+  --mp-lh-prose: 1.65;
 
   /* Crisp low-radius editorial geometry */
   --mp-radius-sm: 2px;
@@ -35,10 +36,10 @@
 
   /* Semantic effect colors */
   --mp-effect-attack: #a13d49;
-  --mp-effect-defense: #267a88;
-  --mp-effect-health: #37795d;
-  --mp-effect-aliemus: #8a6a22;
-  --mp-effect-buff: #367257;
+  --mp-effect-defense: #1e6673;
+  --mp-effect-health: #2b694f;
+  --mp-effect-aliemus: #755818;
+  --mp-effect-buff: #2b664b;
   --mp-effect-debuff: #85488d;
   --mp-effect-mechanic: #9a5733;
 

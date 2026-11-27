@@ -32,6 +32,41 @@ body {
   box-sizing: border-box;
 }
 
+.mori-preview .mp-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--mp-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 var(--mp-radius) 0;
+}
+
+.mori-preview .mp-skip-link:focus-visible {
+  left: 0;
+  outline: 2px solid var(--mp-ink);
+  outline-offset: 2px;
+}
+
+.mori-preview #mp-main:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mori-preview *,
+  .mori-preview *::before,
+  .mori-preview *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .mori-preview h1,
 .mori-preview h2,
 .mori-preview h3,
@@ -463,11 +498,15 @@ body {
   border-bottom: 0;
 }
 
-/* Semantic effect text */
+/* Semantic effect text — readable Korean prose measure & spacing */
+.mori-preview .mp-effect {
+  max-width: 68ch;
+}
+
 .mori-preview .mp-effect p {
   font-size: 14px;
-  line-height: var(--mp-lh-body);
-  margin: 0 0 6px;
+  line-height: var(--mp-lh-prose);
+  margin: 0 0 8px;
   white-space: pre-wrap;
   word-break: keep-all;
   overflow-wrap: break-word;

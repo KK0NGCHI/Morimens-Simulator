@@ -177,7 +177,7 @@
   border-radius: 0;
   background: transparent;
   border-bottom: 2px solid transparent;
-  min-height: 34px;
+  min-height: 36px;
   padding: 4px 10px;
   font-size: 13px;
   line-height: var(--mp-lh-tight);
@@ -1001,7 +1001,7 @@
 
 .mori-preview .mp-effect-block,
 .mori-preview .mp-growth-row {
-  padding: var(--mp-s3) 0;
+  padding: var(--mp-s4) 0;
   border-top: 1px solid var(--mp-line);
   display: grid;
   gap: var(--mp-s2);
@@ -1031,8 +1031,8 @@
 }
 
 .mori-preview .mp-patch {
-  padding: 6px 10px;
-  border-left: 2px solid var(--mp-border);
+  padding: 8px 12px;
+  border-left: 2px solid var(--mp-primary);
   background: transparent;
 }
 
@@ -1462,10 +1462,6 @@
   border: 1px solid var(--mp-line);
 }
 
-.mori-preview .mp-credits-link {
-  margin-top: var(--mp-s2);
-  font-size: 12px;
-}
 
 /* ==========================================================================
    6. Responsive Breakpoints (1120 / 1000 / 767 / 360)

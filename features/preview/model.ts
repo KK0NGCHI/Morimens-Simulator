@@ -18,7 +18,7 @@ export const STAT_NAMES: Record<StatId, string> = { mastery: '영역 숙련', ke
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 export const FAMILIES = ['madness_omen', 'soulforge_aptitude', 'gnostic_potential'];
 export const FAMILY_NAMES: Record<string, string> = { madness_omen: '광기의 징조', soulforge_aptitude: '영혼 단련', gnostic_potential: '기초 능력치 잠재력', passive: '고유 특성' };
-export const SLOT_NAMES: Record<string, string> = { Strike: '타격', Defense: '방어', Skill1: '스킬 1', Skill2: '스킬 2', Rouse: '영지 각성', Exalt: '광기 폭발', OverExalt: '초월 폭발', AbsoluteAxiom: '계령 15 · 최종 법칙', E1: '계령 1', E2: '계령 2', E3: '계령 3' };
+export const SLOT_NAMES: Record<string, string> = { Strike: '타격', Defense: '방어', Skill1: '스킬 1', Skill2: '스킬 2', Rouse: '영지 각성', Exalt: '광기 폭발', OverExalt: '계령 7 · 초월 폭발', AbsoluteAxiom: '계령 15 · 최종 법칙', E1: '계령 1', E2: '계령 2', E3: '계령 3' };
 export const SKILL_ORDER = ['Strike', 'Defense', 'Skill1', 'Skill2', 'Rouse', 'Exalt', 'OverExalt', 'AbsoluteAxiom'];
 export const fmt = (n: number | null | undefined, id?: StatId) => n == null ? '—' : `${Number(n.toFixed(4))}${id && ['crit', 'critDmg', 'amp', 'sigil', 'resist'].includes(id) ? '%' : ''}`;
 export type PreviewModel = {

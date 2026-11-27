@@ -142,8 +142,9 @@ export default class PreviewApp extends React.Component<{
         const note = noteDraft !== undefined ? String(noteDraft) : data.notes[id] || '';
         const busy = snapshot.status === 'saving';
         return <div className="mori-preview">
+        <a className="mp-skip-link" href="#mp-main">본문으로 건너뛰기</a>
         <header className="mp-header"><nav aria-label="메인 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav></header>
-        <main className="mp-page">
+        <main className="mp-page" id="mp-main" tabIndex={-1}>
           {message && <p role="status" className={'mp-feedback ' + (error ? 'mp-warning mp-error' : '')}>
             {message} {error&&<button onClick={()=>void this.autosave?.flushAll()}>다시 저장</button>} {error&&this.autosave?.dirty&&<button onClick={this.exportPending}>입력값 내보내기</button>}
           </p>}
@@ -157,7 +158,7 @@ export default class PreviewApp extends React.Component<{
           {page === 'inventory' && <InventoryPreview startDetail={this.state.inventoryDetail&&validActor} kind={this.state.inventoryKind} onKind={kind=>this.go({page:'inventory',kind})} onBack={()=>this.go({page:'inventory',kind:'character'})} wheelValue={pendingExalt} onWheel={setExalt} model={model} data={data} id={id} onActor={this.actor} edit={edit} onEdit={v => {if(v.exalt!==edit.exalt)setExalt(id,v.exalt);if(JSON.stringify(v.progression)!==JSON.stringify(edit.progression))this.stage(growthKey,v.progression as unknown as Json,{type:"set-progression",id,value:v.progression});}} onSave={()=>{}} onDiscard={() => this.discard(growthKey)} onCodex={() => this.go({page:'codex',actorId:id})} onSimulator={()=>this.openSimulator(id,!!data.inventory[id]?.owned)} command={this.command} busy={busy} dirty={!!growthDraft}/>} 
           {page === 'sim' && <SimulatorPage model={model} data={data} mode={this.state.simMode} actorId={this.state.simActorId} onNavigate={(mode,actorId)=>this.go({page:'sim',mode,actorId})} operational={!!this.props.operational}/>}
           {page === 'covenant' && <CovenantPreview model={model} data={data} presetId={selected?.id || ''} preset={p} onPreset={this.preset} onEdit={v=>{if(data.bonds[v.id]&&v.status!=='owned'&&!window.confirm('보유 상태를 변경하면 기존 결속이 해제됩니다. 계속할까요?'))return;this.stage(pk,v as unknown as Json,{type:'update-preset',preset:v,confirmed:true});}} onSave={()=>{}} onDiscard={() => this.discard(pk)} command={this.command} partIndex={partIndex} onPart={v => this.setState({ partIndex: v, guidePart: v })} guidePart={guidePart} onGuidePart={v => this.setState({ guidePart: v })} guideLevel={guideLevel} onGuideLevel={v => this.setState({ guideLevel: v })} query={presetQuery} onQuery={v => this.setState({ presetQuery: v })} setFilter={this.state.presetSetFilter} onSetFilter={v=>this.setState({presetSetFilter:v})} dirty={!!pd} busy={busy}/>}
-          {this.props.operational&&<details className="mp-settings"><summary>개인 기록 관리 및 출처</summary><StoragePanel model={model} snapshot={snapshot} flush={()=>this.autosave?.flushAll()??Promise.resolve()}/><p className="mp-credits-link"><a href="./planner/credits.html" target="_blank" rel="noreferrer">자료 출처 및 라이선스 ↗</a></p></details>}
+          {this.props.operational&&<details className="mp-settings"><summary>백업 설정</summary><StoragePanel model={model} snapshot={snapshot} flush={()=>this.autosave?.flushAll()??Promise.resolve()}/></details>}
         </main>
         <nav className="mp-mobile-nav" aria-label="모바일 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav>
       </div>;

@@ -256,7 +256,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        <div className="sim-growth">{statTalents.map(renderGrowthRow)}</div>
        {rules.some(r=>r.id?.includes('silverheart-resonance'))&&<label className="mp-field sim-extra-field"><span>친밀도</span><input aria-label="친밀도" type="number" min={0} step={1} value={input.context?.affinity??0} onChange={e=>{const n=Number(e.target.value);if(Number.isSafeInteger(n)&&n>=0)editContext({affinity:n});}}/></label>}
        {input.environment==='astral-reign'&&rules.some(r=>r.id==='talent.faros.soulforge-aptitude')&&<label className="mp-field sim-extra-field"><span>다른 렘리아 각성체 수</span><select aria-label="다른 렘리아 각성체 수" value={input.context?.lemurians??0} onChange={e=>editContext({lemurians:Number(e.target.value)})}>{[0,1,2,3].map(n=><option key={n} value={n}>{n}명</option>)}</select></label>}
-       {mode==='virtual'&&leveledSkills.length>0&&<details className="sim-detail-box"><summary>스킬 레벨 ({leveledSkills.length})</summary><div className="sim-growth">{leveledSkills.map(renderGrowthRow)}</div></details>}
+       {mode==='virtual'&&leveledSkills.length>0&&<details className="sim-detail-box" open><summary>스킬 레벨 ({leveledSkills.length})</summary><div className="sim-growth">{leveledSkills.map(renderGrowthRow)}</div></details>}
       </div>
 
       <div className="sim-section">
