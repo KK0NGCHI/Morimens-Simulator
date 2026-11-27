@@ -11,7 +11,7 @@ import type {Session,SimMode} from '../../lib/planner/domain/simulator/session.t
 import {actorEffects,characterMeta,REALMS,STAT_NAMES,newPreset,wheelOption} from '../preview/model.ts';
 import type {PreviewModel} from '../preview/model.ts';
 import {EffectDescription,PageHeading,Thumb,StepSlider} from '../preview/shared.tsx';
-import {DIRECT_PASSIVES} from '../../lib/planner/domain/simulator/passive-rules.ts';
+import {DIRECT_PASSIVES,PASSIVE_MODIFIERS,activeEffect} from '../../lib/planner/domain/simulator/passive-rules.ts';
 import {CONDITIONAL_SIX_PIECE_SETS,covenantSetSource} from '../../lib/planner/domain/simulator/set-rules.ts';
 
 const labels:Record<SimStatId,string>={CON:'체력',ATK:'공격력',DEF:'방어력',...STAT_NAMES};
@@ -31,7 +31,15 @@ const sourceLabels:Record<string,string>={
  '비밀계약 3세트':'비밀계약 3세트',
  '비밀계약 6세트':'비밀계약 6세트',
 };
-const statRows=Array.from({length:Math.ceil(SIM_STATS.length/2)},(_,i)=>SIM_STATS.slice(i*2,i*2+2));
+// Keep 6 rows / 11 entries structure; group visually by primary vs combat vs utility stats
+const statRows:SimStatId[][]=[
+ ['CON','ATK'],
+ ['DEF','crit'],
+ ['critDmg','amp'],
+ ['mastery','aliemus'],
+ ['keyflare','sigil'],
+ ['resist'],
+];
 
 function readSession(key:string):{session:Session;raw:string|null;error:string}{
  let raw:null|string=null;
@@ -160,6 +168,16 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
    const contributions=SIM_STATS.flatMap(id=>result.stats[id].contributions.filter(c=>c.reference===r.id&&c.source!=='영혼 단련').map(c=>({id,c})));
    return contributions.length?[{row:r,contributions}]:[];
   }):[];
+  const linkedStats=new Set<SimStatId>();
+  if(input){
+   for(const r of rules){
+    if(!r.id||!activeEffect(r,input.exalt))continue;
+    for(const mod of PASSIVE_MODIFIERS[r.id]||[])linkedStats.add(mod.stat);
+    if(r.id==='enlighten.doresain.feasts-overture')linkedStats.add('critDmg');
+    if(r.id==='talent.clementine.hive-resonance')linkedStats.add('keyflare');
+    if(r.id==='enlighten.mouchette.mist-realm-traveler')linkedStats.add('resist');
+   }
+  }
   const toggleSoul=(checked:boolean)=>{
    const environment:SimInput['environment']=checked?'astral-reign':'normal';
    mode==='owned'?editOwned({environment}):edit({environment});
@@ -168,16 +186,34 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
   const setSid=covenantSetSource(input?.preset??null,catalog);
   const setEffects=setSid?(catalog.records[setSid]?.setEffects as (EffectNode&{set:number})[]|undefined):undefined;
   const equippedWheelRows=input?input.wheels.map((w,i)=>w?{slot:i+1,wheel:w,item:catalog.items[w.id],row:catalog.records[catalog.items[w.id]?.sourceId||'']}:null).filter((x):x is NonNullable<typeof x>=>!!x&&!!x.row):[];
+  const statTalents=input?rules.filter(r=>r.kind==='talent'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id):[];
+  const leveledSkills=input?rules.filter(r=>r.kind==='skill'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id):[];
+
+  const renderGrowthRow=(r:EffectNode)=>{
+   if(!input||!r.id)return null;
+   const d=describeGrowth(r,catalog);
+   if(d.type!=='leveled')return null;
+   const id=r.id,field=r.kind==='talent'?'talents':'skills',value=input.progression[field][id]?.value;
+   return <div key={id} className="sim-growth-cell">
+    {mode==='owned'?<p className="sim-readonly-line"><span>{model.effectName(r)}</span><b>{value??'입력 필요'}</b></p>:<StepSlider label={model.effectName(r)} min={d.min} max={d.max} value={value??d.min} locked={d.lockedLevel!==undefined} onChange={n=>{if(n===null||d.lockedLevel!==undefined)return;const progression=structuredClone(input.progression);progression[field][id]={state:'recorded',value:n};edit({progression});}} compact/>}
+    {r.family==='soulforge_aptitude'&&<label className="sim-soul-check"><input type="checkbox" checked={input.environment==='astral-reign'} onChange={e=>toggleSoul(e.target.checked)}/> 영혼 단련 적용</label>}
+   </div>;
+  };
 
   return <>
    <PageHeading eyebrow="" title="스탯 시뮬레이터" description="" action={
-    <div className="mp-row mp-wrap sim-toolbar">
+    <div className="sim-toolbar">
      <div className="sim-mode-switch" role="group" aria-label="시뮬레이터 모드">
       <button aria-pressed={mode==='owned'} onClick={()=>setMode('owned')}>보유 모드</button>
       <button aria-pressed={mode==='virtual'} onClick={()=>setMode('virtual')}>가상 모드</button>
      </div>
-     <button onClick={()=>exportSession(JSON.stringify(session))}>시뮬레이션 내보내기</button>
-     <label className="mp-file-btn">시뮬레이션 가져오기<input type="file" accept=".json,application/json" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void this.importFile(f);}}/></label>
+     <details className="mp-more">
+      <summary aria-label="시뮬레이션 파일 관리" title="내보내기 및 가져오기"><span aria-hidden="true">···</span></summary>
+      <div>
+       <button onClick={()=>exportSession(JSON.stringify(session))}>시뮬레이션 내보내기</button>
+       <label className="mp-file-btn">시뮬레이션 가져오기<input type="file" accept=".json,application/json" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void this.importFile(f);}}/></label>
+      </div>
+     </details>
     </div>
    }/>
    {notice&&<p role="status" className="mp-feedback">{notice}</p>}
@@ -186,7 +222,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
    <a className="mp-mobile-link" href="#sim-results">스테이터스 결과로 이동 ↓</a>
    <div className="sim-layout">
     <aside className="mp-panel sim-actors">
-     <div className="mp-row mp-between"><h3>각성체 선택</h3><small>{available.length}명</small></div>
+     <div className="mp-row mp-between"><h3>각성체</h3><small>{available.length}명</small></div>
      <div className="mp-realm-tabs sim-realm-tabs" role="group" aria-label="계역 필터">{[['all','전체'],...Object.entries(REALMS)].map(([key,label])=><button key={key} aria-pressed={realm===key} onClick={()=>this.setState({realm:key})}>{label}</button>)}</div>
      <input aria-label="각성체 검색" placeholder="이름 검색" value={query} onChange={e=>this.setState({query:e.target.value})}/>
      <div className="sim-actor-grid">
@@ -200,10 +236,10 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
       <p>{mode==='owned'?'보유한 각성체가 없거나 선택되지 않았습니다.':'계산할 각성체를 선택해 주세요.'}</p>
       {mode==='owned'&&<button className="mp-primary" onClick={()=>setMode('virtual')}>가상 모드로 전환</button>}
      </div>:<>
-      <div className="mp-row sim-actor-header">
-       <Thumb model={model} item={catalog.items[input.actorId]} size={76}/>
+      <div className="sim-actor-header">
+       <Thumb model={model} item={catalog.items[input.actorId]} size={68}/>
        <div>
-        <div className="mp-row mp-wrap"><span className="mp-tag">{mode==='owned'?'보유 기록 기준':'가상 세팅'}</span><small>{characterMeta(model,input.actorId)}</small></div>
+        <div className="mp-row mp-wrap"><span className={`mp-realm-badge is-${catalog.items[input.actorId]?.realm||''}`}>{REALMS[catalog.items[input.actorId]?.realm||'']||''}</span><small>{characterMeta(model,input.actorId)}</small></div>
         <h2>{model.name(catalog.items[input.actorId])}</h2>
        </div>
       </div>
@@ -217,32 +253,23 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
         </label>
         <StepSlider label="계령" min={0} max={15} value={input.exalt} locked={mode==='owned'} onChange={n=>n!==null&&edit({exalt:n})}/>
        </div>
-       <div className="sim-growth">
-        {actorEffects(catalog,input.actorId).filter(r=>['talent','skill'].includes(r.kind||'')).map(r=>{
-         const d=describeGrowth(r,catalog);
-         if(d.type!=='leveled'||!r.id)return null;
-         const id=r.id,field=r.kind==='talent'?'talents':'skills',value=input.progression[field][id]?.value;
-         return <div key={id} className="sim-growth-cell">
-          {mode==='owned'?<p className="sim-readonly-line"><span>{model.effectName(r)}</span><b>{value??'입력 필요'}</b></p>:<StepSlider label={model.effectName(r)} min={d.min} max={d.max} value={value??d.min} locked={d.lockedLevel!==undefined} onChange={n=>{if(n===null||d.lockedLevel!==undefined)return;const progression=structuredClone(input.progression);progression[field][id]={state:'recorded',value:n};edit({progression});}} compact/>}
-          {r.family==='soulforge_aptitude'&&<label className="sim-soul-check"><input type="checkbox" checked={input.environment==='astral-reign'} onChange={e=>toggleSoul(e.target.checked)}/> 영혼 단련 적용</label>}
-         </div>;
-        })}
-       </div>
+       <div className="sim-growth">{statTalents.map(renderGrowthRow)}</div>
        {rules.some(r=>r.id?.includes('silverheart-resonance'))&&<label className="mp-field sim-extra-field"><span>친밀도</span><input aria-label="친밀도" type="number" min={0} step={1} value={input.context?.affinity??0} onChange={e=>{const n=Number(e.target.value);if(Number.isSafeInteger(n)&&n>=0)editContext({affinity:n});}}/></label>}
        {input.environment==='astral-reign'&&rules.some(r=>r.id==='talent.faros.soulforge-aptitude')&&<label className="mp-field sim-extra-field"><span>다른 렘리아 각성체 수</span><select aria-label="다른 렘리아 각성체 수" value={input.context?.lemurians??0} onChange={e=>editContext({lemurians:Number(e.target.value)})}>{[0,1,2,3].map(n=><option key={n} value={n}>{n}명</option>)}</select></label>}
+       {mode==='virtual'&&leveledSkills.length>0&&<details className="sim-detail-box"><summary>스킬 레벨 ({leveledSkills.length})</summary><div className="sim-growth">{leveledSkills.map(renderGrowthRow)}</div></details>}
       </div>
 
       <div className="sim-section">
        <div className="mp-row mp-between mp-wrap">
         <h3>명륜</h3>
-        {mode==='owned'&&<div className="mp-row mp-wrap">{data.decks.flatMap(d=>d.characters.map((m,i)=>({d,m,i}))).filter(x=>x.m.id===input.actorId).map(({d,m,i})=><button key={d.id+':'+i} className="sim-mini-btn" onClick={()=>editOwned({wheelIds:[...m.wheels]})}>{d.name} 명륜 불러오기</button>)}</div>}
+        {mode==='owned'&&<div className="mp-row mp-wrap">{data.decks.flatMap(d=>d.characters.map((m,i)=>({d,m,i}))).filter(x=>x.m.id===input.actorId).map(({d,m,i})=><button key={d.id+':'+i} className="mp-plain" onClick={()=>editOwned({wheelIds:[...m.wheels]})}>{d.name} 불러오기</button>)}</div>}
        </div>
        <div className="sim-equipped-wheels">
         {[0,1].map(i=>{
          const w=input.wheels[i];
          return <div className="sim-wheel" key={i}>
           <button type="button" className="sim-wheel-trigger" aria-label={`명륜 ${i+1} 선택`} onClick={()=>this.setState({wheelPicker:i,wheelQuery:'',wheelFilter:''})}>
-           <Thumb model={model} item={w?catalog.items[w.id]:undefined} size={46}/>
+           <Thumb model={model} item={w?catalog.items[w.id]:undefined} size={38}/>
            <span><b>{w?model.name(catalog.items[w.id]):`명륜 ${i+1} 선택`}</b>{w&&<small>{wheelOption(model,w.id)}</small>}</span>
           </button>
           {w&&<StepSlider label="명륜 계령" ariaLabel={`명륜 ${i+1} 계령`} min={0} max={15} value={w.exalt} locked={mode==='owned'} onChange={n=>{if(n===null)return;const next=[...input.wheels] as SimInput['wheels'];next[i]={...w,exalt:n};edit({wheels:next});}} compact/>}
@@ -290,26 +317,26 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        {mode==='virtual'&&input.preset&&<details className="sim-detail-box"><summary>가상 파츠 편집</summary>{input.preset.parts.map((p,i)=><fieldset key={p.slot}><legend>{p.slot}번 파츠</legend><label className="mp-field"><span>주 옵션</span><select value={p.mainStat.statId} onChange={e=>modifyPreset(x=>{x.parts[i].mainStat.statId=e.target.value as StatId|'';})}><option value="">없음</option>{catalog.slotPools[p.slot-1].map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label><StepSlider label="강화" min={0} max={12} value={p.upgradeLevel??12} onChange={n=>modifyPreset(x=>{x.parts[i].upgradeLevel=n;})} compact/>{p.subStats.map((s,j)=><div key={j} className="sim-sub-edit"><label className="mp-field"><span>부 옵션 {j+1}</span><select value={s.statId} onChange={e=>modifyPreset(x=>{const z=x.parts[i].subStats[j];z.statId=e.target.value as StatId|'';z.rank=z.statId?z.rank??1:null;})}><option value="">없음</option>{STAT_IDS.map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label>{s.statId&&<StepSlider label="단계" min={1} max={8} value={s.rank??1} onChange={n=>modifyPreset(x=>{x.parts[i].subStats[j].rank=n;})} compact/>}</div>)}</fieldset>)}</details>}
       </div>
 
-      {mode==='virtual'&&data.inventory[input.actorId]?.owned&&<div className="sim-footer-actions"><button onClick={()=>{const p=ownedInput({...session.owned,actorId:input.actorId},data,catalog);if(p&&confirm('현재 가상 세팅을 보유 기록 세팅으로 덮어쓸까요?'))update({...session,virtual:virtualInput(p.actorId,catalog,p)});}}>보유 세팅 불러오기</button></div>}
+      {mode==='virtual'&&data.inventory[input.actorId]?.owned&&<div className="sim-footer-actions"><button className="mp-plain" onClick={()=>{const p=ownedInput({...session.owned,actorId:input.actorId},data,catalog);if(p&&confirm('현재 가상 세팅을 보유 기록 세팅으로 덮어쓸까요?'))update({...session,virtual:virtualInput(p.actorId,catalog,p)});}}>보유 세팅 불러오기</button></div>}
      </>}
     </section>
 
     <aside className="mp-panel sim-results" id="sim-results">
-     <h3>스테이터스</h3>
+     <div className="mp-row mp-between"><h3>스테이터스</h3>{linkedStats.size>0&&<small>강조: 고유 효과 연동</small>}</div>
      {result&&<>
       {result.issues.length>0?<p role="alert" className="mp-warning mp-error">{result.issues.join(' · ')}</p>:<>
        <div className="sim-stat-list">
-        {statRows.map((ids,i)=><div className="sim-stat-row" key={i}>
+        {statRows.map((ids,i)=><div className={'sim-stat-row'+(i===1||i===2?' is-group-break':'')} key={i}>
          {ids.map(id=>{
           const s=result.stats[id];
-          return <details key={id} className="sim-stat-entry">
+          return <details key={id} className={'sim-stat-entry'+(linkedStats.has(id)?' is-linked':'')}>
            <summary><span>{labels[id]}</span><b>{number(s.knownValue)}{s.knownValue!==null?s.unit:''}</b></summary>
            {s.contributions.map((c,j)=><p key={j}><strong>{sourceLabels[c.source]??c.source}</strong><span>{c.value>=0&&j>0?'+':''}{number(c.value)}{s.unit}</span></p>)}
           </details>;
          })}
         </div>)}
        </div>
-       {effectContributions.length>0&&<>
+       {effectContributions.length>0&&<div>
         <h3>스테이터스 보정 효과</h3>
         <div className="sim-direct-effects">
          {effectContributions.map(({row,contributions})=><div className="sim-direct-effect" key={row.id}>
@@ -317,13 +344,13 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
           {contributions.map(({id,c},i)=><p key={i}><strong>{labels[id]}</strong><span>{c.value>=0?'+':''}{number(c.value)}{result.stats[id].unit==='%'?'%p':result.stats[id].unit}</span></p>)}
          </div>)}
         </div>
-       </>}
-       {result.skillModifiers.length>0&&<>
+       </div>}
+       {result.skillModifiers.length>0&&<div>
         <h3>스킬·조건부 보정</h3>
         <div className="sim-direct-effects">
          {result.skillModifiers.map(m=><div className="sim-direct-effect" key={m.id}><p><strong>{m.description}</strong><span>{m.knownValue!==null?(m.knownValue>=0?'+':'')+number(m.knownValue)+m.unit:'—'}</span></p></div>)}
         </div>
-       </>}
+       </div>}
        {result.unresolved.length>0&&<details className="sim-unresolved"><summary>미반영 · 확인 필요 항목 ({result.unresolved.length})</summary><ul>{result.unresolved.map((u,i)=><li key={i}>{u}</li>)}</ul></details>}
       </>}
      </>}

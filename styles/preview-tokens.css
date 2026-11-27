@@ -1,33 +1,45 @@
 .mori-preview {
+  /* A Palette: Warm archival paper, deep navy, muted burgundy, antique brass */
   --mp-ink: #24313e;
-  --mp-muted: #596574;
+  --mp-muted: #5b6673;
   --mp-primary: #344c64;
+  --mp-hover: #25394d;
   --mp-accent: #7d4256;
   --mp-gold: #876129;
-  --mp-selected: #f4eaee;
-  --mp-hover: #263c51;
+  --mp-selected: #f5ecf0;
   --mp-bg: #f5f3ef;
-  --mp-surface: #fff;
-  --mp-subtle: #f0ede8;
-  --mp-border: #d9d5ce;
-  --mp-line: #e7e3dc;
+  --mp-surface: #ffffff;
+  --mp-subtle: #efece6;
+  --mp-tint: #f8f6f2;
+  --mp-border: #d7d2c9;
+  --mp-line: #e6e2da;
   --mp-danger: #a63745;
+
+  /* Strict 4px spatial rhythm */
   --mp-s1: 4px;
   --mp-s2: 8px;
   --mp-s3: 12px;
   --mp-s4: 16px;
+  --mp-s5: 20px;
   --mp-s6: 24px;
-  --mp-s8: 32px;
-  --mp-s12: 48px;
-  --mp-radius: 6px;
-  --mp-shadow: 0 6px 24px rgba(36,49,62,.07);
-}
-.mori-preview {
- --mp-effect-attack: #a13d49;
- --mp-effect-defense: #267a88;
- --mp-effect-health: #37795d;
- --mp-effect-aliemus: #8a6a22;
- --mp-effect-buff: #367257;
- --mp-effect-debuff: #85488d;
- --mp-effect-mechanic: #9a5733;
+
+  /* Crisp low-radius editorial geometry (no bubbly cards) */
+  --mp-radius-sm: 2px;
+  --mp-radius: 3px;
+  --mp-shadow: 0 4px 16px rgba(36, 49, 62, 0.08);
+
+  /* Semantic effect colors */
+  --mp-effect-attack: #a13d49;
+  --mp-effect-defense: #267a88;
+  --mp-effect-health: #37795d;
+  --mp-effect-aliemus: #8a6a22;
+  --mp-effect-buff: #367257;
+  --mp-effect-debuff: #85488d;
+  --mp-effect-mechanic: #9a5733;
+
+  /* Realm indicator accents (restrained archival tones) */
+  --mp-realm-chaos: #876129;
+  --mp-realm-aequor: #2c6278;
+  --mp-realm-caro: #8c3b4a;
+  --mp-realm-ultra: #654778;
 }
