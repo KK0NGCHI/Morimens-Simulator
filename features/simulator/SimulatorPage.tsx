@@ -8,7 +8,7 @@ import {calculateSim,SIM_STATS} from '../../lib/planner/domain/simulator/calcula
 import type {SimInput,SimStatId} from '../../lib/planner/domain/simulator/calculate.ts';
 import {blankSession,ownedInput,ownedSelectionWarnings,parseSession,virtualInput} from '../../lib/planner/domain/simulator/session.ts';
 import type {Session,SimMode} from '../../lib/planner/domain/simulator/session.ts';
-import {actorEffects,characterMeta,REALMS,STAT_NAMES,newPreset,wheelOption} from '../preview/model.ts';
+import {actorEffects,characterMeta,REALMS,ROMAN,STAT_NAMES,newPreset,wheelOption} from '../preview/model.ts';
 import type {PreviewModel} from '../preview/model.ts';
 import {EffectDescription,PageHeading,Thumb,StepSlider} from '../preview/shared.tsx';
 import {DIRECT_PASSIVES,PASSIVE_MODIFIERS,activeEffect} from '../../lib/planner/domain/simulator/passive-rules.ts';
@@ -58,12 +58,12 @@ function exportSession(raw:string){
 }
 
 type Props={model:PreviewModel;data:PlannerV4;mode:SimMode;actorId?:string;onNavigate:(mode:SimMode,id?:string)=>void;operational:boolean};
-export class SimulatorPage extends React.Component<Props,{session:Session;error:string;notice:string;query:string;realm:string;wheelPicker:number|null;wheelQuery:string;wheelFilter:string}>{
+export class SimulatorPage extends React.Component<Props,{session:Session;error:string;notice:string;query:string;realm:string;partTab:number;wheelPicker:number|null;wheelQuery:string;wheelFilter:string}>{
  private key=this.props.operational?'morimens.sim.v1':'morimens.preview.sim.v1';
  private initial=readSession(this.key);
  private base=this.initial.raw;
  private blocked=!!this.initial.error;
- state={session:this.initial.session,error:this.initial.error,notice:'',query:'',realm:'all',wheelPicker:null as number|null,wheelQuery:'',wheelFilter:''};
+ state={session:this.initial.session,error:this.initial.error,notice:'',query:'',realm:'all',partTab:0,wheelPicker:null as number|null,wheelQuery:'',wheelFilter:''};
 
  private update=(next:Session)=>{
   this.setState({session:next,notice:''});
@@ -251,7 +251,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
          <span>레벨 (1~90)</span>
          {mode==='virtual'?<input aria-label="가상 레벨" type="number" min={1} max={90} value={input.progression.level??1} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=90)edit({progression:{...input.progression,level:n}});}}/>:<strong className="mp-value sim-readonly-val">{input.progression.level??'입력 필요'}</strong>}
         </label>
-        <StepSlider label="계령" min={0} max={15} value={input.exalt} locked={mode==='owned'} onChange={n=>n!==null&&edit({exalt:n})}/>
+        <StepSlider label="계령" min={0} max={15} value={input.exalt} locked={mode==='owned'} compact onChange={n=>n!==null&&edit({exalt:n})}/>
        </div>
        <div className="sim-growth">{statTalents.map(renderGrowthRow)}</div>
        {rules.some(r=>r.id?.includes('silverheart-resonance'))&&<label className="mp-field sim-extra-field"><span>친밀도</span><input aria-label="친밀도" type="number" min={0} step={1} value={input.context?.affinity??0} onChange={e=>{const n=Number(e.target.value);if(Number.isSafeInteger(n)&&n>=0)editContext({affinity:n});}}/></label>}
@@ -314,7 +314,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        </div>
        {setSid==='covenant-0021'&&input.context?.sixPieceActive!==false&&<label className="mp-field sim-extra-field"><span>촉수 수 (0~10)</span><input aria-label="촉수 수" type="number" min={0} max={10} value={input.context?.cocoonTentacles??0} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=10)editContext({cocoonTentacles:n});}}/></label>}
        {setEffects&&setEffects.length>0&&<details className="sim-detail-box"><summary>비밀계약 세트 효과 보기</summary>{setEffects.map(e=><div key={e.set} className="sim-effect-item"><b>{e.set}세트 효과</b><EffectDescription model={model} row={e}/></div>)}</details>}
-       {mode==='virtual'&&input.preset&&<details className="sim-detail-box"><summary>가상 파츠 편집</summary>{input.preset.parts.map((p,i)=><fieldset key={p.slot}><legend>{p.slot}번 파츠</legend><label className="mp-field"><span>주 옵션</span><select value={p.mainStat.statId} onChange={e=>modifyPreset(x=>{x.parts[i].mainStat.statId=e.target.value as StatId|'';})}><option value="">없음</option>{catalog.slotPools[p.slot-1].map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label><StepSlider label="강화" min={0} max={12} value={p.upgradeLevel??12} onChange={n=>modifyPreset(x=>{x.parts[i].upgradeLevel=n;})} compact/>{p.subStats.map((s,j)=><div key={j} className="sim-sub-edit"><label className="mp-field"><span>부 옵션 {j+1}</span><select value={s.statId} onChange={e=>modifyPreset(x=>{const z=x.parts[i].subStats[j];z.statId=e.target.value as StatId|'';z.rank=z.statId?z.rank??1:null;})}><option value="">없음</option>{STAT_IDS.map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label>{s.statId&&<StepSlider label="단계" min={1} max={8} value={s.rank??1} onChange={n=>modifyPreset(x=>{x.parts[i].subStats[j].rank=n;})} compact/>}</div>)}</fieldset>)}</details>}
+       {mode==='virtual'&&input.preset&&(()=>{const pi=this.state.partTab,p=input.preset.parts[pi];return <details className="sim-detail-box"><summary>가상 파츠 편집</summary><div className="sim-part-tabs" role="group" aria-label="가상 파츠 선택">{input.preset.parts.map((pt,idx)=><button key={pt.slot} type="button" aria-pressed={pi===idx} onClick={()=>this.setState({partTab:idx})}><b>{ROMAN[idx]}</b><small>{pt.mainStat.statId?`+${pt.upgradeLevel??12}`:'—'}</small></button>)}</div><div className="sim-part-editor"><div className="sim-part-main"><label className="mp-field"><span>{ROMAN[pi]}번 주 옵션</span><select value={p.mainStat.statId} onChange={e=>modifyPreset(x=>{x.parts[pi].mainStat.statId=e.target.value as StatId|'';})}><option value="">없음</option>{catalog.slotPools[p.slot-1].map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label><StepSlider label="강화" min={0} max={12} value={p.upgradeLevel??12} onChange={n=>modifyPreset(x=>{x.parts[pi].upgradeLevel=n;})} compact/></div>{p.subStats.map((s,j)=><div key={j} className="sim-sub-edit"><label className="mp-field"><span>부 옵션 {j+1}</span><select value={s.statId} onChange={e=>modifyPreset(x=>{const z=x.parts[pi].subStats[j];z.statId=e.target.value as StatId|'';z.rank=z.statId?z.rank??1:null;})}><option value="">없음</option>{STAT_IDS.map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label>{s.statId&&<StepSlider label="단계" min={1} max={8} value={s.rank??1} onChange={n=>modifyPreset(x=>{x.parts[pi].subStats[j].rank=n;})} compact/>}</div>)}</div></details>;})()}
       </div>
 
       {mode==='virtual'&&data.inventory[input.actorId]?.owned&&<div className="sim-footer-actions"><button className="mp-plain" onClick={()=>{const p=ownedInput({...session.owned,actorId:input.actorId},data,catalog);if(p&&confirm('현재 가상 세팅을 보유 기록 세팅으로 덮어쓸까요?'))update({...session,virtual:virtualInput(p.actorId,catalog,p)});}}>보유 세팅 불러오기</button></div>}

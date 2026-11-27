@@ -24,7 +24,8 @@ body {
   font-size: 14px;
   line-height: 1.55;
   color-scheme: light;
-  overflow-wrap: anywhere;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .mori-preview * {

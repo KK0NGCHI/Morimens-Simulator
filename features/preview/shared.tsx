@@ -42,6 +42,14 @@ export function StepSlider({ label, min, max, value, onChange, locked = false, n
     compact?: boolean;
 }) {
     const current = value ?? min;
+    if (locked) {
+      return <div className="mp-slider is-locked">
+        <div className="mp-slidervalue">
+          <span>{label}</span>
+          <output>{`${current} / ${max} · 고정`}</output>
+        </div>
+      </div>;
+    }
     return <div className={'mp-slider' + (compact ? ' mp-compact' : '')}>
         <div className="mp-slidervalue">
           <span>
@@ -49,11 +57,10 @@ export function StepSlider({ label, min, max, value, onChange, locked = false, n
           </span>
           <output>
             {`${current} / ${max}`}
-            {locked ? ' · 고정' : ''}
           </output>
         </div>
         <div className="mp-slider-track">
-          <input aria-label={ariaLabel || label} aria-valuetext={`${current} / ${max}`} type="range" min={min} max={max} step={1} value={current} disabled={locked} onChange={e => onChange(Number(e.currentTarget.value))}/>
+          <input aria-label={ariaLabel || label} aria-valuetext={`${current} / ${max}`} type="range" min={min} max={max} step={1} value={current} onChange={e => onChange(Number(e.currentTarget.value))}/>
         </div>
         {!compact && <div className="mp-range-labels">
           <span>

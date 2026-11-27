@@ -275,7 +275,7 @@ export class InventoryPreview extends React.Component<InventoryProps, { query: s
                   <b>{model.name(i)}</b>
                   <small>{kind === 'character' ? characterMeta(model, i.id) : kind === 'wheel' ? wheelOption(model, i.id) : ''}</small>
                 </button>
-                {kind !== 'key' && <div className="mp-tile-exalt">{isOwned ? <StepSlider label="계령" ariaLabel={`${model.name(i)} 계령`} min={0} max={15} value={this.props.wheelValue(i.id) ?? data.inventory[i.id].exalt} onChange={v => v !== null && this.props.onWheel(i.id, v)} compact /> : <span className="mp-exalt-placeholder" aria-hidden="true" />}</div>}
+                {kind !== 'key' && isOwned && <div className="mp-tile-exalt"><StepSlider label="계령" ariaLabel={`${model.name(i)} 계령`} min={0} max={15} value={this.props.wheelValue(i.id) ?? data.inventory[i.id].exalt} onChange={v => v !== null && this.props.onWheel(i.id, v)} compact /></div>}
               </article>;
             })}
           </div>
