@@ -225,9 +225,11 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
      <h3>각성체</h3>
      <div className="mp-realm-tabs sim-realm-tabs" role="group" aria-label="계역 필터">{[['all','전체'],...Object.entries(REALMS)].map(([key,label])=><button key={key} aria-pressed={realm===key} onClick={()=>this.setState({realm:key})}>{label}</button>)}</div>
      <input aria-label="각성체 검색" placeholder="이름 검색" value={query} onChange={e=>this.setState({query:e.target.value})}/>
-     <div className="sim-actor-grid">
-      {available.map(i=><button key={i.id} aria-pressed={i.id===selected} onClick={()=>onNavigate(mode,i.id)}><Thumb model={model} item={i} size={45}/><small>{model.name(i)}</small></button>)}
-      {!available.length&&<p className="mp-empty sim-grid-empty">{actors.length===0&&mode==='owned'?'보유한 각성체가 없습니다.':'검색 결과가 없습니다.'}</p>}
+     <div className="sim-actor-scroll">
+      <div className="sim-actor-grid">
+       {available.map(i=><button key={i.id} aria-pressed={i.id===selected} onClick={()=>onNavigate(mode,i.id)}><Thumb model={model} item={i} size={45}/><small>{model.name(i)}</small></button>)}
+       {!available.length&&<p className="mp-empty sim-grid-empty">{actors.length===0&&mode==='owned'?'보유한 각성체가 없습니다.':'검색 결과가 없습니다.'}</p>}
+      </div>
      </div>
     </aside>
 
