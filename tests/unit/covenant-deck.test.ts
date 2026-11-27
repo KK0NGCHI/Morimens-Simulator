@@ -45,6 +45,8 @@ test('two SSR wheels require one15; unowned/lowered/duplicated existing assignme
 test('per-part bond applies +50% only to checked parts and stays backward-compatible when undefined',()=>{
   const p=preset('p1','owned');
   p.parts[0].bonded=true;
+  p.parts[1].mainStat.statId='critDmg';
+  p.parts[1].upgradeLevel=12;
   p.parts[1].bonded=false;
   const data={decks:[],inventory:{c1:{owned:true,exalt:0}},covenants:{presets:[p]},bonds:{p1:'c1'}};
   const r=calculateCovenant(p,{data,catalog,forCharacterId:'c1'});
