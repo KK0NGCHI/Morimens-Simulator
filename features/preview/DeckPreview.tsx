@@ -118,14 +118,13 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
             const activeChar = target?.deckId === deck.id && target.kind === 'character' && target.index === i;
             return <article className={'mp-member' + (m.id === SUPPORT_ID ? ' is-support' : '')} key={i}>
               <div className="mp-member-tools">
-                <span>{m.id && m.id !== SUPPORT_ID && <button onClick={() => onCodex(m.id!)}>도감</button>}</span>
                 {m.id && <button className="mp-member-clear" aria-label={`${i + 1}번 슬롯 비우기`} onClick={() => { void command({ type: 'clear-member', id: deck.id, index: i }); }}>×</button>}
               </div>
               <button className={'mp-portrait' + (activeChar ? ' is-active-slot' : '')} aria-label={`${i + 1}번 각성체 선택`} onClick={() => onTarget({ deckId: deck.id, index: i, slot: 0, kind: 'character' })}>
                 <Thumb model={model} item={m.id ? model.catalog.items[m.id] : undefined} size={146} wide support={m.id === SUPPORT_ID} />
                 <span className="mp-portrait-caption">
                   <strong>{m.id ? name(m.id) : '각성체 선택'}</strong>
-                  <small>{m.id === SUPPORT_ID ? '조력' : m.id ? `${characterMeta(model, m.id)} · 계령 ${data.inventory[m.id]?.exalt ?? 0}` : ''}</small>
+                  <small>{m.id === SUPPORT_ID ? '조력' : m.id ? `${characterMeta(model, m.id)} · 계령 ${data.inventory[m.id]?.exalt ?? 0}` : '\u00a0'}</small>
                 </span>
               </button>
               <div className="mp-wheels">

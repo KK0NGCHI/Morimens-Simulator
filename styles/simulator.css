@@ -1,4 +1,4 @@
-/* Stat Simulator — hairline editorial 3-column workbench, zero nested card clutter */
+/* Stat Simulator — fixed grid row geometry, uniform spacing, zero hover background spam */
 
 .mori-preview .sim-toolbar {
   display: flex;
@@ -11,7 +11,7 @@
   display: inline-flex;
   border: 1px solid var(--mp-border);
   border-radius: var(--mp-radius);
-  background: var(--mp-tint);
+  background: var(--mp-surface);
   overflow: hidden;
 }
 
@@ -37,7 +37,7 @@
 /* 3-column workbench: editor is strictly wider than both side columns */
 .mori-preview .sim-layout {
   display: grid;
-  grid-template-columns: minmax(185px, 0.78fr) minmax(0, 1.85fr) minmax(300px, 1.12fr);
+  grid-template-columns: minmax(210px, 0.85fr) minmax(0, 1.85fr) minmax(300px, 1.12fr);
   gap: var(--mp-s4);
   align-items: start;
 }
@@ -45,13 +45,12 @@
 .mori-preview .sim-layout > * {
   min-width: 0;
   padding: var(--mp-s4);
-  overflow-wrap: anywhere;
 }
 
-/* Left roster */
+/* Left roster — explicit square thumb dimensions prevent row height collapse & overlap */
 .mori-preview .sim-actors {
   display: grid;
-  gap: var(--mp-s2);
+  gap: var(--mp-s3);
 }
 
 .mori-preview .sim-realm-tabs {
@@ -59,37 +58,43 @@
 }
 
 .mori-preview .sim-realm-tabs button {
-  padding: 4px 7px;
+  padding: 4px 6px;
   min-height: 30px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .mori-preview .sim-actor-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--mp-s1);
+  gap: var(--mp-s2) var(--mp-s1);
+  align-items: start;
+  align-content: start;
   max-height: 68vh;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 2px 4px 2px 0;
 }
 
 .mori-preview .sim-actor-grid button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-rows: 54px auto;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
   min-width: 0;
-  padding: 4px 2px;
-  gap: 3px;
+  min-height: 0;
+  height: auto;
+  padding: 6px 4px;
   border: 1px solid transparent;
   background: transparent;
   font-size: 11px;
-  line-height: 1.2;
+  line-height: var(--mp-lh-tight);
 }
 
-.mori-preview .sim-actor-grid button:hover {
-  background: var(--mp-tint);
-  border-color: var(--mp-line);
+.mori-preview .sim-actor-grid button:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--mp-border);
+  color: var(--mp-primary);
 }
 
 .mori-preview .sim-actor-grid button[aria-pressed=true] {
@@ -101,16 +106,17 @@
 
 .mori-preview .sim-actor-grid .mp-thumb,
 .mori-preview .sim-actor-grid .mp-thumb-fallback {
-  width: 100% !important;
-  height: auto !important;
-  max-width: 58px;
-  aspect-ratio: 1;
+  width: 54px !important;
+  height: 54px !important;
   object-fit: contain;
+  display: block;
 }
 
 .mori-preview .sim-actor-grid small {
+  font-size: 11px;
+  line-height: var(--mp-lh-tight);
   text-align: center;
-  word-break: keep-all;
+  color: inherit;
 }
 
 .mori-preview .sim-grid-empty {
@@ -124,7 +130,7 @@
   padding: var(--mp-s6) var(--mp-s4);
 }
 
-/* Center editor — hairline sections, no card-in-card nesting */
+/* Center editor */
 .mori-preview .sim-layout select,
 .mori-preview .sim-layout input:not([type=checkbox]):not([type=range]):not([type=file]) {
   width: 100%;
@@ -136,13 +142,14 @@
   display: flex;
   align-items: center;
   gap: var(--mp-s3);
-  padding-bottom: var(--mp-s3);
+  padding-bottom: var(--mp-s4);
   border-bottom: 1px solid var(--mp-border);
 }
 
 .mori-preview .sim-actor-header h2 {
   font-size: 20px;
-  margin-top: 2px;
+  line-height: var(--mp-lh-tight);
+  margin-bottom: 2px;
 }
 
 .mori-preview .sim-section {
@@ -169,7 +176,6 @@
   align-items: center;
   min-height: 36px;
   padding: 0 var(--mp-s2);
-  background: var(--mp-tint);
   border: 1px solid var(--mp-line);
   border-radius: var(--mp-radius);
   font-size: 14px;
@@ -179,6 +185,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--mp-s3) var(--mp-s4);
+  align-items: start;
 }
 
 .mori-preview .sim-growth-cell {
@@ -193,6 +200,7 @@
   padding: 6px 0;
   border-bottom: 1px solid var(--mp-line);
   font-size: 13px;
+  line-height: var(--mp-lh-tight);
 }
 
 .mori-preview .sim-soul-check {
@@ -200,7 +208,8 @@
   gap: 6px;
   align-items: center;
   font-size: 13px;
-  margin-top: var(--mp-s1);
+  line-height: var(--mp-lh-tight);
+  margin-top: var(--mp-s2);
   cursor: pointer;
 }
 
@@ -224,7 +233,7 @@
   border: 1px solid var(--mp-line);
   border-radius: var(--mp-radius);
   padding: var(--mp-s2);
-  background: var(--mp-tint);
+  background: var(--mp-surface);
   display: grid;
   gap: var(--mp-s2);
   align-content: start;
@@ -237,15 +246,22 @@
   width: 100%;
   padding: var(--mp-s2);
   gap: var(--mp-s2);
-  min-height: 82px;
-  background: var(--mp-surface);
+  min-height: 76px;
+  border: 0;
+  background: transparent;
+}
+
+.mori-preview .sim-wheel-trigger:hover:not(:disabled) {
+  background: transparent;
+  color: var(--mp-primary);
 }
 
 .mori-preview .sim-wheel-trigger span {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: var(--mp-lh-tight);
   min-width: 0;
 }
 
@@ -255,8 +271,8 @@
 }
 
 .mori-preview .sim-detail-box summary {
-  font-size: 12.5px;
-  min-height: 30px;
+  font-size: 13px;
+  min-height: 32px;
 }
 
 .mori-preview .sim-effect-item {
@@ -267,10 +283,12 @@
 .mori-preview .sim-effect-item b {
   display: block;
   font-size: 12px;
+  line-height: var(--mp-lh-tight);
   color: var(--mp-primary);
   margin-bottom: 4px;
 }
 
+/* Compact I-VI virtual part editor */
 .mori-preview .sim-part-tabs {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -283,10 +301,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   min-height: 44px;
   padding: 4px 2px;
-  background: var(--mp-tint);
+  background: var(--mp-surface);
   border: 1px solid var(--mp-line);
 }
 
@@ -298,7 +316,7 @@
 
 .mori-preview .sim-part-editor {
   display: grid;
-  gap: var(--mp-s2);
+  gap: var(--mp-s3);
   padding: var(--mp-s2) 0 var(--mp-s1);
 }
 
@@ -315,18 +333,13 @@
   border-top: 1px solid var(--mp-line);
 }
 
-.mori-preview .mp-slider.is-locked {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--mp-line);
-}
-
 .mori-preview .sim-footer-actions {
   padding-top: var(--mp-s3);
   display: flex;
   justify-content: flex-end;
 }
 
-/* Right results — crisp tabular breakdown */
+/* Right results */
 .mori-preview .sim-results {
   position: sticky;
   top: 62px;
@@ -353,7 +366,7 @@
 .mori-preview .sim-results .sim-stat-entry {
   min-width: 0;
   border: 0;
-  padding: 7px 0;
+  padding: 8px 0;
 }
 
 .mori-preview .sim-stat-entry.is-linked summary span {
@@ -365,10 +378,10 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 5px;
+  gap: 6px;
   min-height: 0;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: var(--mp-lh-tight);
   color: var(--mp-ink);
   font-weight: 600;
 }
@@ -376,11 +389,11 @@
 .mori-preview .sim-stat-entry summary span {
   min-width: 0;
   flex: 1;
-  word-break: keep-all;
 }
 
 .mori-preview .sim-stat-entry summary b {
   font-size: 13px;
+  line-height: var(--mp-lh-tight);
   white-space: nowrap;
   color: var(--mp-primary);
   font-variant-numeric: tabular-nums;
@@ -391,9 +404,9 @@
   display: flex;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11.5px;
-  line-height: 1.4;
-  margin: 3px 0;
+  font-size: 12px;
+  line-height: var(--mp-lh-tight);
+  margin: 4px 0;
   color: var(--mp-muted);
 }
 
@@ -415,6 +428,7 @@
   padding: var(--mp-s2) 0;
   border-top: 1px solid var(--mp-line);
   font-size: 12px;
+  line-height: var(--mp-lh-tight);
 }
 
 .mori-preview .sim-unresolved {
@@ -431,10 +445,11 @@
 .mori-preview .sim-unresolved ul {
   margin: 4px 0 0;
   padding-left: 16px;
-  font-size: 11.5px;
+  font-size: 12px;
+  line-height: var(--mp-lh-body);
   color: var(--mp-muted);
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 /* Wheel picker dialog */
@@ -460,10 +475,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 3px;
+  gap: 4px;
   padding: 6px 4px;
   text-align: center;
   font-size: 12px;
+  line-height: var(--mp-lh-tight);
 }
 
 .mori-preview .sim-wheel-catalog button[aria-pressed=true] {
@@ -484,14 +500,15 @@
   right: 0;
   background: rgba(255, 255, 255, 0.94);
   color: var(--mp-accent);
-  font-size: 10.5px;
+  font-size: 11px;
+  line-height: var(--mp-lh-compact);
   font-weight: 750;
   padding: 2px;
 }
 
 @media (max-width: 1000px) {
   .mori-preview .sim-layout {
-    grid-template-columns: minmax(175px, 0.72fr) minmax(0, 1.8fr);
+    grid-template-columns: minmax(195px, 0.8fr) minmax(0, 1.8fr);
   }
   .mori-preview .sim-results {
     position: static;
@@ -507,11 +524,13 @@
     padding: var(--mp-s3);
   }
   .mori-preview .sim-actor-grid {
-    max-height: 210px;
+    max-height: 220px;
   }
   .mori-preview .sim-level-row,
   .mori-preview .sim-growth,
-  .mori-preview .sim-equipped-wheels {
+  .mori-preview .sim-equipped-wheels,
+  .mori-preview .sim-part-main,
+  .mori-preview .sim-sub-edit {
     grid-template-columns: minmax(0, 1fr);
   }
   .mori-preview .sim-wheel-search {

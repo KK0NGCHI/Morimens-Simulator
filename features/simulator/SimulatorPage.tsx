@@ -8,11 +8,11 @@ import {calculateSim,SIM_STATS} from '../../lib/planner/domain/simulator/calcula
 import type {SimInput,SimStatId} from '../../lib/planner/domain/simulator/calculate.ts';
 import {blankSession,ownedInput,ownedSelectionWarnings,parseSession,virtualInput} from '../../lib/planner/domain/simulator/session.ts';
 import type {Session,SimMode} from '../../lib/planner/domain/simulator/session.ts';
-import {actorEffects,characterMeta,REALMS,ROMAN,STAT_NAMES,newPreset,wheelOption} from '../preview/model.ts';
+import {actorEffects,characterMeta,REALMS,ROMAN,SKILL_ORDER,STAT_NAMES,newPreset,wheelOption} from '../preview/model.ts';
 import type {PreviewModel} from '../preview/model.ts';
 import {EffectDescription,PageHeading,Thumb,StepSlider} from '../preview/shared.tsx';
 import {DIRECT_PASSIVES,PASSIVE_MODIFIERS,activeEffect} from '../../lib/planner/domain/simulator/passive-rules.ts';
-import {CONDITIONAL_SIX_PIECE_SETS,covenantSetSource} from '../../lib/planner/domain/simulator/set-rules.ts';
+import {covenantSetSource} from '../../lib/planner/domain/simulator/set-rules.ts';
 
 const labels:Record<SimStatId,string>={CON:'체력',ATK:'공격력',DEF:'방어력',...STAT_NAMES};
 const number=(x:number|null)=>x===null?'—':String(Number(x.toFixed(4)));
@@ -187,7 +187,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
   const setEffects=setSid?(catalog.records[setSid]?.setEffects as (EffectNode&{set:number})[]|undefined):undefined;
   const equippedWheelRows=input?input.wheels.map((w,i)=>w?{slot:i+1,wheel:w,item:catalog.items[w.id],row:catalog.records[catalog.items[w.id]?.sourceId||'']}:null).filter((x):x is NonNullable<typeof x>=>!!x&&!!x.row):[];
   const statTalents=input?rules.filter(r=>r.kind==='talent'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id):[];
-  const leveledSkills=input?rules.filter(r=>r.kind==='skill'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id):[];
+  const leveledSkills=input?rules.filter(r=>r.kind==='skill'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id).sort((a,b)=>(SKILL_ORDER.indexOf(a.slot||'')<0?99:SKILL_ORDER.indexOf(a.slot||''))-(SKILL_ORDER.indexOf(b.slot||'')<0?99:SKILL_ORDER.indexOf(b.slot||''))):[];
 
   const renderGrowthRow=(r:EffectNode)=>{
    if(!input||!r.id)return null;
@@ -222,7 +222,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
    <a className="mp-mobile-link" href="#sim-results">스테이터스 결과로 이동 ↓</a>
    <div className="sim-layout">
     <aside className="mp-panel sim-actors">
-     <div className="mp-row mp-between"><h3>각성체</h3><small>{available.length}명</small></div>
+     <h3>각성체</h3>
      <div className="mp-realm-tabs sim-realm-tabs" role="group" aria-label="계역 필터">{[['all','전체'],...Object.entries(REALMS)].map(([key,label])=><button key={key} aria-pressed={realm===key} onClick={()=>this.setState({realm:key})}>{label}</button>)}</div>
      <input aria-label="각성체 검색" placeholder="이름 검색" value={query} onChange={e=>this.setState({query:e.target.value})}/>
      <div className="sim-actor-grid">
@@ -237,10 +237,10 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
       {mode==='owned'&&<button className="mp-primary" onClick={()=>setMode('virtual')}>가상 모드로 전환</button>}
      </div>:<>
       <div className="sim-actor-header">
-       <Thumb model={model} item={catalog.items[input.actorId]} size={68}/>
+       <Thumb model={model} item={catalog.items[input.actorId]} size={64}/>
        <div>
-        <div className="mp-row mp-wrap"><span className={`mp-realm-badge is-${catalog.items[input.actorId]?.realm||''}`}>{REALMS[catalog.items[input.actorId]?.realm||'']||''}</span><small>{characterMeta(model,input.actorId)}</small></div>
         <h2>{model.name(catalog.items[input.actorId])}</h2>
+        <small>{characterMeta(model,input.actorId)}</small>
        </div>
       </div>
 
@@ -310,9 +310,8 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        {mode==='virtual'&&input.preset&&<label className="mp-field sim-extra-field"><span>비밀계약 세트</span><select aria-label="비밀계약 세트" value={input.preset.setId} onChange={e=>modifyPreset(p=>{p.setId=e.target.value;p.customSet=p.setId?'':'직접 입력';})}><option value="">미설정</option>{Object.values(catalog.items).filter(i=>i.kind==='covenant').map(i=><option key={i.id} value={i.id}>{model.name(i)}</option>)}</select></label>}
        <div className="sim-check-row">
         <label className="sim-soul-check"><input type="checkbox" checked={input.bond} disabled={mode==='owned'||!input.preset} onChange={e=>edit({bond:e.target.checked})}/> 결속 적용 (주 옵션 +50%)</label>
-        {CONDITIONAL_SIX_PIECE_SETS.has(setSid)&&<label className="sim-soul-check"><input type="checkbox" checked={input.context?.sixPieceActive!==false} onChange={e=>editContext({sixPieceActive:e.target.checked})}/> 6세트 조건 발동 적용</label>}
        </div>
-       {setSid==='covenant-0021'&&input.context?.sixPieceActive!==false&&<label className="mp-field sim-extra-field"><span>촉수 수 (0~10)</span><input aria-label="촉수 수" type="number" min={0} max={10} value={input.context?.cocoonTentacles??0} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=10)editContext({cocoonTentacles:n});}}/></label>}
+       {setSid==='covenant-0021'&&<label className="mp-field sim-extra-field"><span>촉수 수 (0~10)</span><input aria-label="촉수 수" type="number" min={0} max={10} value={input.context?.cocoonTentacles??0} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=10)editContext({cocoonTentacles:n});}}/></label>}
        {setEffects&&setEffects.length>0&&<details className="sim-detail-box"><summary>비밀계약 세트 효과 보기</summary>{setEffects.map(e=><div key={e.set} className="sim-effect-item"><b>{e.set}세트 효과</b><EffectDescription model={model} row={e}/></div>)}</details>}
        {mode==='virtual'&&input.preset&&(()=>{const pi=this.state.partTab,p=input.preset.parts[pi];return <details className="sim-detail-box"><summary>가상 파츠 편집</summary><div className="sim-part-tabs" role="group" aria-label="가상 파츠 선택">{input.preset.parts.map((pt,idx)=><button key={pt.slot} type="button" aria-pressed={pi===idx} onClick={()=>this.setState({partTab:idx})}><b>{ROMAN[idx]}</b><small>{pt.mainStat.statId?`+${pt.upgradeLevel??12}`:'—'}</small></button>)}</div><div className="sim-part-editor"><div className="sim-part-main"><label className="mp-field"><span>{ROMAN[pi]}번 주 옵션</span><select value={p.mainStat.statId} onChange={e=>modifyPreset(x=>{x.parts[pi].mainStat.statId=e.target.value as StatId|'';})}><option value="">없음</option>{catalog.slotPools[p.slot-1].map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label><StepSlider label="강화" min={0} max={12} value={p.upgradeLevel??12} onChange={n=>modifyPreset(x=>{x.parts[pi].upgradeLevel=n;})} compact/></div>{p.subStats.map((s,j)=><div key={j} className="sim-sub-edit"><label className="mp-field"><span>부 옵션 {j+1}</span><select value={s.statId} onChange={e=>modifyPreset(x=>{const z=x.parts[pi].subStats[j];z.statId=e.target.value as StatId|'';z.rank=z.statId?z.rank??1:null;})}><option value="">없음</option>{STAT_IDS.map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label>{s.statId&&<StepSlider label="단계" min={1} max={8} value={s.rank??1} onChange={n=>modifyPreset(x=>{x.parts[pi].subStats[j].rank=n;})} compact/>}</div>)}</div></details>;})()}
       </div>

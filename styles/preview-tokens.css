@@ -23,7 +23,12 @@
   --mp-s5: 20px;
   --mp-s6: 24px;
 
-  /* Crisp low-radius editorial geometry (no bubbly cards) */
+  /* Strict 3-step line-height system */
+  --mp-lh-compact: 1.25;
+  --mp-lh-tight: 1.35;
+  --mp-lh-body: 1.5;
+
+  /* Crisp low-radius editorial geometry */
   --mp-radius-sm: 2px;
   --mp-radius: 3px;
   --mp-shadow: 0 4px 16px rgba(36, 49, 62, 0.08);
@@ -37,7 +42,7 @@
   --mp-effect-debuff: #85488d;
   --mp-effect-mechanic: #9a5733;
 
-  /* Realm indicator accents (restrained archival tones) */
+  /* Realm indicator accents */
   --mp-realm-chaos: #876129;
   --mp-realm-aequor: #2c6278;
   --mp-realm-caro: #8c3b4a;
