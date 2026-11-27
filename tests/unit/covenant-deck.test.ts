@@ -41,3 +41,15 @@ test('two SSR wheels require one15; unowned/lowered/duplicated existing assignme
   s.decks[0].characters[0].wheels[1]=w[1].id;s.inventory[w[0].id].exalt=14;s.decks[1].characters[0].wheels[0]=w[0].id;delete s.inventory[w[1].id];const before=JSON.stringify(s),issues=diagnoseDecks(s,catalog);assert.ok(issues.some(i=>i.code==='not_owned'));assert.ok(issues.some(i=>i.code==='double_ssr_requires_15'));assert.ok(issues.some(i=>i.code==='already_used'));assert.equal(JSON.stringify(s),before);
   s.decks[0].characters[0].id='__support__';s.inventory[w[1].id]={owned:true,exalt:15};assert.equal(selectionIssue(s,catalog,pick),'support_has_no_wheels');
 });
+
+test('per-part bond applies +50% only to checked parts and stays backward-compatible when undefined',()=>{
+  const p=preset('p1','owned');
+  p.parts[0].bonded=true;
+  p.parts[1].bonded=false;
+  const data={decks:[],inventory:{c1:{owned:true,exalt:0}},covenants:{presets:[p]},bonds:{p1:'c1'}};
+  const r=calculateCovenant(p,{data,catalog,forCharacterId:'c1'});
+  assert.equal(r.mainBase.crit,4);
+  assert.equal(r.bondBonus.crit,2);
+  assert.equal(r.mainBase.critDmg,6);
+  assert.equal(r.bondBonus.critDmg,0);
+});

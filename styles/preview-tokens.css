@@ -1,19 +1,19 @@
 .mori-preview {
-  /* A Palette: Warm archival paper, deep navy, muted burgundy, antique brass */
-  --mp-ink: #24313e;
-  --mp-muted: #5b6673;
-  --mp-primary: #344c64;
-  --mp-hover: #25394d;
-  --mp-accent: #7d4256;
-  --mp-gold: #876129;
-  --mp-selected: #f5ecf0;
-  --mp-bg: #f5f3ef;
+  /* Cobalt & Terracotta · Sage (Light) — multi-tone high-contrast editorial palette */
+  --mp-ink: #1a2433;
+  --mp-muted: #526072;
+  --mp-primary: #1d3557;
+  --mp-hover: #142640;
+  --mp-accent: #b83b3b;
+  --mp-gold: #2d6a4f;
+  --mp-selected: #fbefef;
+  --mp-bg: #faf9f7;
   --mp-surface: #ffffff;
-  --mp-subtle: #efece6;
-  --mp-tint: #f8f6f2;
-  --mp-border: #d7d2c9;
-  --mp-line: #e6e2da;
-  --mp-danger: #a63745;
+  --mp-subtle: #f1efea;
+  --mp-tint: #f6f4f0;
+  --mp-border: #d5d8de;
+  --mp-line: #e5e7ec;
+  --mp-danger: #a82834;
 
   /* Strict 4px spatial rhythm */
   --mp-s1: 4px;
@@ -23,7 +23,7 @@
   --mp-s5: 20px;
   --mp-s6: 24px;
 
-  /* Strict 3-step line-height system */
+  /* Strict 4-step line-height system */
   --mp-lh-compact: 1.25;
   --mp-lh-tight: 1.35;
   --mp-lh-body: 1.5;
@@ -32,20 +32,20 @@
   /* Crisp low-radius editorial geometry */
   --mp-radius-sm: 2px;
   --mp-radius: 3px;
-  --mp-shadow: 0 4px 16px rgba(36, 49, 62, 0.08);
+  --mp-shadow: 0 6px 24px rgba(26, 36, 51, 0.12);
 
-  /* Semantic effect colors */
-  --mp-effect-attack: #a13d49;
-  --mp-effect-defense: #1e6673;
-  --mp-effect-health: #2b694f;
-  --mp-effect-aliemus: #755818;
-  --mp-effect-buff: #2b664b;
-  --mp-effect-debuff: #85488d;
-  --mp-effect-mechanic: #9a5733;
+  /* Semantic effect colors (all WCAG AA >= 4.5:1) */
+  --mp-effect-attack: #b03434;
+  --mp-effect-defense: #1c6473;
+  --mp-effect-health: #26694c;
+  --mp-effect-aliemus: #785715;
+  --mp-effect-buff: #246648;
+  --mp-effect-debuff: #7a3f88;
+  --mp-effect-mechanic: #8f4d28;
 
   /* Realm indicator accents */
-  --mp-realm-chaos: #876129;
-  --mp-realm-aequor: #2c6278;
-  --mp-realm-caro: #8c3b4a;
-  --mp-realm-ultra: #654778;
+  --mp-realm-chaos: #8a5a18;
+  --mp-realm-aequor: #1c6473;
+  --mp-realm-caro: #a8323e;
+  --mp-realm-ultra: #664285;
 }

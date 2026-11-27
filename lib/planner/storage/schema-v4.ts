@@ -49,7 +49,7 @@ export function validateCanonical(input:unknown,catalog:Catalog):asserts input i
   const presets=new Set<string>(),stat=(s:unknown)=>s===''||STAT_IDS.includes(s as typeof STAT_IDS[number]);
   for(const p of x.covenants.presets){ensure(plain(p)&&validId(p.id)&&!presets.has(p.id)&&text(p.name,200)&&text(p.note)&&text(p.setId,240)&&text(p.customSet,200)&&['owned','planned','unclassified'].includes(p.status),'preset_shape');presets.add(p.id);
     ensure((p.createdAt===null||text(p.createdAt,100))&&(p.updatedAt===null||text(p.updatedAt,100))&&Array.isArray(p.parts)&&p.parts.length===6,'preset_parts');
-    p.parts.forEach((part,i)=>{ensure(plain(part)&&part.slot===i+1&&(part.upgradeLevel===null||integer(part.upgradeLevel,0,12))&&plain(part.mainStat)&&stat(part.mainStat.statId)&&text(part.note)&&Array.isArray(part.subStats)&&part.subStats.length===3,'part_shape');
+    p.parts.forEach((part,i)=>{ensure(plain(part)&&part.slot===i+1&&(part.upgradeLevel===null||integer(part.upgradeLevel,0,12))&&plain(part.mainStat)&&stat(part.mainStat.statId)&&text(part.note)&&(part.bonded===undefined||typeof part.bonded==='boolean')&&Array.isArray(part.subStats)&&part.subStats.length===3,'part_shape');
       if(part.mainStat.statId)ensure(catalog.slotPools[i]?.includes(part.mainStat.statId),'main_stat_pool');
       for(const s of part.subStats)for(const entry of [s,s?.target])ensure(plain(entry)&&stat(entry.statId)&&(entry.rank===null||integer(entry.rank,1,8))&&(entry.statId!==''||entry.rank===null),'sub_option_shape');
     });

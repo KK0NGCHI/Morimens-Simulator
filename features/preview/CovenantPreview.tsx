@@ -150,6 +150,19 @@ export class CovenantPreview extends React.Component<Props, { statusFilter: 'all
               </div>
             </details>
 
+            {ownerItem && preset.status === 'owned' && <div className="mp-bond-parts-bar">
+              <div className="mp-row mp-between mp-wrap">
+                <span className="mp-bond-parts-title">{model.name(ownerItem)} 파츠별 결속 (주 옵션 +50%)</span>
+                <label className="mp-check-inline"><input type="checkbox" checked={preset.parts.every(pt => pt.bonded !== false)} onChange={e => { const on = e.currentTarget.checked; const next = structuredClone(preset); next.parts.forEach(pt => { pt.bonded = on; }); onEdit(next); }} /> 전체</label>
+              </div>
+              <div className="mp-bond-parts-row" role="group" aria-label="파츠별 결속 선택">
+                {preset.parts.map((pt, idx) => <label key={pt.slot} className="mp-bond-part-check">
+                  <input type="checkbox" aria-label={`${ROMAN[idx]}번 파츠 결속`} checked={pt.bonded !== false} onChange={e => { const next = structuredClone(preset); next.parts[idx].bonded = e.currentTarget.checked; onEdit(next); }} />
+                  <span>{ROMAN[idx]}</span>
+                </label>)}
+              </div>
+            </div>}
+
             <div className="mp-part-strip" aria-label="파츠 선택">
               {preset.parts.map((p, i) => <button key={p.slot} aria-label={`${ROMAN[i]}번 파츠`} aria-pressed={partIndex === i} className={'mp-part-slot' + (partIndex === i ? ' is-selected' : '')} onClick={() => onPart(i)}>
                 <span className="mp-part-icon">{ROMAN[i]}</span>

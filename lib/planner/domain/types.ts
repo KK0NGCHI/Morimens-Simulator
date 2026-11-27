@@ -25,7 +25,7 @@ export type LevelValue = {state:'recorded';value:number}|{state:'fixed';value:5;
 export interface Progression {level:number|null;talents:Record<string,LevelValue>;skills:Record<string,{state:'recorded';value:number}>}
 export interface InventoryEntry {owned:boolean;exalt:number;progression?:Progression}
 export interface SubOption {statId:StatId|'';rank:number|null;target:{statId:StatId|'';rank:number|null}}
-export interface Part {slot:number;upgradeLevel:number|null;mainStat:{statId:StatId|''};subStats:[SubOption,SubOption,SubOption];note:string}
+export interface Part {slot:number;upgradeLevel:number|null;mainStat:{statId:StatId|''};subStats:[SubOption,SubOption,SubOption];note:string;bonded?:boolean}
 export interface Preset {id:string;name:string;setId:string;customSet:string;status:'owned'|'planned'|'unclassified';note:string;parts:[Part,Part,Part,Part,Part,Part];createdAt:string|null;updatedAt:string|null}
 export interface Orphan {id:string;reason:string;location:string;original:Json;detectedCatalogVersion:string}
 export interface ArchiveRef {id:string;sha256:string;bytes:number;kind:'legacyV2'|'orphans'|'source'}

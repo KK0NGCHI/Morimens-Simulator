@@ -598,7 +598,7 @@
 .mori-preview .mp-tiles-wheel .mp-thumb,
 .mori-preview .mp-tiles-wheel .mp-thumb-fallback {
   aspect-ratio: 224 / 454;
-  max-width: 96px;
+  max-width: 114px;
 }
 
 .mori-preview .mp-candidate b {
@@ -693,7 +693,13 @@
 }
 
 .mori-preview .mp-collection-grid.mp-tiles-wheel {
-  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px 8px;
+}
+
+.mori-preview .mp-collection-grid.mp-tiles-key {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px 8px;
 }
 
 .mori-preview .mp-collection-tile {
@@ -754,7 +760,7 @@
 
 .mori-preview .mp-tiles-wheel .mp-inventory-tile-art {
   aspect-ratio: 224 / 454;
-  max-width: 96px;
+  max-width: 112px;
 }
 
 .mori-preview .mp-inventory-tile .mp-tile-art-button {
@@ -1609,5 +1615,123 @@
   .mori-preview .mp-mobile-nav button {
     font-size: 10px;
     padding: 6px 1px;
+  }
+}
+
+/* Unified modal dialog framing (Codex & Inventory detail popups) */
+.mori-preview .mp-codex-dialog,
+.mori-preview .mp-large-dialog {
+  padding: 0;
+  overflow: hidden;
+  max-height: 88vh;
+}
+
+.mori-preview .mp-codex-dialog[open],
+.mori-preview .mp-large-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mori-preview .mp-codex-dialog {
+  width: min(620px, calc(100vw - 24px));
+}
+
+.mori-preview .mp-large-dialog {
+  width: min(980px, calc(100vw - 24px));
+}
+
+.mori-preview .mp-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-s3);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--mp-line);
+  background: var(--mp-surface);
+  flex-shrink: 0;
+}
+
+.mori-preview .mp-dialog-header h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.mori-preview .mp-dialog-close {
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.mori-preview .mp-dialog-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.mori-preview .mp-large-dialog .mp-codex-layout {
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--mp-s4);
+}
+
+.mori-preview .mp-large-dialog .mp-codex-nav {
+  position: sticky;
+  top: 0;
+}
+
+/* Covenant per-part bond strip */
+.mori-preview .mp-bond-parts-bar {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
+}
+
+.mori-preview .mp-bond-parts-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-primary);
+}
+
+.mori-preview .mp-bond-parts-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mori-preview .mp-bond-part-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+  background: var(--mp-surface);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mori-preview .mp-bond-part-check:has(input:checked) {
+  border-color: var(--mp-accent);
+  background: var(--mp-selected);
+  color: var(--mp-accent);
+}
+
+@media (max-width: 700px) {
+  .mori-preview .mp-large-dialog .mp-codex-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .mp-large-dialog .mp-codex-nav {
+    position: static;
+  }
+  .mori-preview .mp-bond-parts-row,
+  .mori-preview .sim-bond-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

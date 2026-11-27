@@ -73,7 +73,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: max-content;
-  gap: var(--mp-s2) 6px;
+  gap: 4px 2px;
   align-items: start;
   align-content: start;
 }
@@ -83,11 +83,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 2px;
   width: 100%;
   min-width: 0;
+  min-height: 0;
   height: auto;
-  padding: 6px 4px;
+  padding: 4px 2px;
   border: 1px solid transparent;
   background: transparent;
   font-size: 11px;
@@ -238,9 +239,9 @@
   border-radius: var(--mp-radius);
   padding: var(--mp-s2);
   background: var(--mp-surface);
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--mp-s2);
-  align-content: start;
 }
 
 .mori-preview .sim-wheel-trigger {
@@ -253,6 +254,64 @@
   min-height: 76px;
   border: 0;
   background: transparent;
+}
+
+.mori-preview .sim-wheel-trigger.is-empty {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  min-height: 92px;
+}
+
+.mori-preview .sim-bond-section {
+  display: grid;
+  gap: 6px;
+}
+
+.mori-preview .sim-bond-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-muted);
+}
+
+.mori-preview .sim-bond-all {
+  margin-top: 0;
+  font-size: 12px;
+}
+
+.mori-preview .sim-bond-parts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mori-preview .sim-bond-part {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mori-preview .sim-bond-part:has(input:checked) {
+  border-color: var(--mp-accent);
+  background: var(--mp-selected);
+  color: var(--mp-accent);
+}
+
+.mori-preview .sim-bond-part:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .mori-preview .sim-wheel-trigger:hover:not(:disabled) {

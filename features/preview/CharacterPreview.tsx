@@ -7,7 +7,7 @@ import { actorForUI } from '../../lib/planner/domain/catalog.ts';
 import type { Command } from '../../lib/planner/storage/commands.ts';
 import { actorEffects, characterMeta, actorType, wheelOption, FAMILIES, FAMILY_NAMES, REALMS, SLOT_NAMES, SKILL_ORDER, STAT_NAMES } from './model.ts';
 import type { PreviewModel } from './model.ts';
-import { Effect, EffectDescription, PageHeading, Selector, StepSlider, Thumb } from './shared.tsx';
+import { Effect, EffectDescription, ModalDialog, PageHeading, Selector, StepSlider, Thumb } from './shared.tsx';
 import { upgradePresentation } from './upgrade-presentation.ts';
 import type { CollectionKind } from './navigation.ts';
 import {InventoryItemDialog} from './InventoryItemDialog.tsx';
@@ -40,9 +40,7 @@ function Profile({ model, data, id, editing = false }: { model: PreviewModel; da
   </div>;
 }
 
-function ActorSelect({ model, id, onActor, owned, data }: { model: PreviewModel; id: string; onActor: (id: string) => void; owned?: boolean; data: PlannerV4 }) {
-  return <Selector label="각성체 선택" value={id} onChange={onActor} options={orderCharacters(Object.values(model.catalog.items).filter(i => i.kind === 'character' && (!owned || data.inventory[i.id]?.owned)), model.catalog).map(i => ({ value: i.id, label: model.name(i) }))} />;
-}
+
 
 function UpgradeEffects({ model, row, level, levelFor }: { model: PreviewModel; row: EffectNode; level?: number; levelFor?: (r: EffectNode) => number | undefined }) {
   if (!row.upgrades?.length || (row.family === 'soulforge_aptitude' && level === 0)) return null;
@@ -91,9 +89,8 @@ export function CodexPreview({ model, data, id, onActor, levels, onLevels, onInv
   const change = (row: EffectNode, n: number) => onLevels({ ...levels, [row.id!]: n });
   const ref = (r: EffectNode) => { const d = describeGrowth(r, model.catalog); if (d.type !== 'dependent-effect' || d.sourceIds.length !== 1) return undefined; const src = model.catalog.records[d.sourceIds[0]]; return levels[d.sourceIds[0]] ?? (src ? defaultLevel(describeGrowth(src, model.catalog)) : undefined); };
   const levelFor = (r: EffectNode) => { const d = describeGrowth(r, model.catalog); return d.type === 'dependent-effect' ? ref(r) : d.type === 'leveled' ? levels[r.id!] ?? defaultLevel(d) : undefined; };
-  return <>
-    <button className="mp-plain mp-back-collection" onClick={onBack}>← 각성체 일람</button>
-    <PageHeading eyebrow="" title="각성체 도감" description="" action={<ActorSelect model={model} data={data} id={id} onActor={onActor} />} />
+  const item = model.catalog.items[id];
+  return <ModalDialog key={id} title={item ? model.name(item) : '각성체 도감'} className="mp-large-dialog" onClose={onBack}>
     <div className="mp-codex-layout">
       <aside className="mp-codex-nav mp-panel">
         <h3>목차</h3>
@@ -134,12 +131,12 @@ export function CodexPreview({ model, data, id, onActor, levels, onLevels, onInv
         </section>
       </section>
     </div>
-  </>;
+  </ModalDialog>;
 }
 
 export function CodexCollection({ model, query, onQuery, onActor, realm, onRealm }: { model: PreviewModel; query: string; onQuery: (s: string) => void; onActor: (id: string) => void; realm: string; onRealm: (s: string) => void }) {
   const items = orderCharacters(Object.values(model.catalog.items).filter(i => i.kind === 'character' && (realm === 'all' || i.realm === realm) && `${model.name(i)} ${i.name}`.toLowerCase().includes(query.trim().toLowerCase())), model.catalog);
-  return <><PageHeading eyebrow="" title="각성체 도감" description="" /><section className="mp-panel mp-collection"><div className="mp-realm-tabs" role="group" aria-label="계역 필터">{[['all', '전체'], ...Object.entries(REALMS)].map(([key, label]) => <button key={key} aria-pressed={realm === key} onClick={() => onRealm(key)}>{label}</button>)}</div><div className="mp-collection-search"><input aria-label="도감 검색" placeholder="이름 검색" value={query} onChange={e => onQuery(e.currentTarget.value)} /><small>{items.length}명</small></div><div className="mp-collection-grid mp-tiles-character">{items.map(i => <article className="mp-collection-tile" key={i.id}><button onClick={() => onActor(i.id)}><Thumb model={model} item={i} size={100} /><b>{model.name(i)}</b><small>{characterMeta(model, i.id)}</small></button></article>)}</div>{!items.length && <p className="mp-empty">검색 결과가 없습니다.</p>}</section></>;
+  return <><PageHeading eyebrow="" title="각성체 도감" description="" /><section className="mp-panel mp-collection"><div className="mp-realm-tabs" role="group" aria-label="계역 필터">{[['all', '전체'], ...Object.entries(REALMS)].map(([key, label]) => <button key={key} aria-pressed={realm === key} onClick={() => onRealm(key)}>{label}</button>)}</div><div className="mp-collection-search"><input aria-label="도감 검색" placeholder="이름 검색" value={query} onChange={e => onQuery(e.currentTarget.value)} /></div><div className="mp-collection-grid mp-tiles-character">{items.map(i => <article className="mp-collection-tile" key={i.id}><button onClick={() => onActor(i.id)}><Thumb model={model} item={i} size={100} /><b>{model.name(i)}</b><small>{characterMeta(model, i.id)}</small></button></article>)}</div>{!items.length && <p className="mp-empty">검색 결과가 없습니다.</p>}</section></>;
 }
 
 class BulkWheelDialog extends React.Component<{ model: PreviewModel; data: PlannerV4; busy: boolean; onApply: (ids: string[]) => void; onClose: () => void }, { rarity: 'SR' | 'R'; selected: Set<string> }> {
@@ -245,10 +242,11 @@ export class InventoryPreview extends React.Component<InventoryProps, { query: s
       return `${model.name(i)} ${i.name}`.toLowerCase().includes(query.trim().toLowerCase());
     }), model.catalog);
 
+    const actorItem = model.catalog.items[id];
     return <>
-      <PageHeading eyebrow="" title={listOnly ? '보유 관리' : '각성체 보유 정보'} description="" action={!listOnly && <div className="mp-row mp-wrap">{onSimulator && <button className="mp-plain" onClick={onSimulator}>스탯 시뮬레이터 ↗</button>}<button className="mp-plain" onClick={onCodex}>도감 열람 ↗</button></div>} />
+      <PageHeading eyebrow="" title="보유 관리" description="" />
       <div className="mp-inventory-layout">
-        {listOnly ? <section className="mp-panel mp-collection">
+        <section className="mp-panel mp-collection">
           <div className="mp-collection-tabs" role="group" aria-label="보유 종류">
             {([['character', '각성체'], ['wheel', '명륜'], ['key', '은열쇠']] as const).map(([k, label]) => <button key={k} aria-pressed={kind === k} onClick={() => { this.setState({ query: '', realm: 'all', rarity: 'all', wheelStat: 'all', detailId: null }); onKind(k); }}>{label}</button>)}
           </div>
@@ -282,8 +280,8 @@ export class InventoryPreview extends React.Component<InventoryProps, { query: s
           {!visibleItems.length && <p className="mp-empty">표시할 항목이 없습니다.</p>}
           {bulkWheelOpen && <BulkWheelDialog model={model} data={data} busy={busy} onApply={ids => void command({ type: 'bulk-wheels', ids })} onClose={() => this.setState({ bulkWheelOpen: false })} />}
           {this.state.detailId && model.catalog.items[this.state.detailId]?.kind === kind && <InventoryItemDialog model={model} data={data} item={model.catalog.items[this.state.detailId]} exalt={this.props.wheelValue(this.state.detailId)} busy={busy} onOwned={owned => void command({ type: 'set-owned', id: this.state.detailId!, owned, confirmed: true })} onExalt={value => this.props.onWheel(this.state.detailId!, value)} onClose={() => this.setState({ detailId: null })} />}
-        </section> : <>
-          <button className="mp-plain mp-back-collection" onClick={onBack}>← 보유 목록</button>
+        </section>
+        {!listOnly && <ModalDialog key={id} title={actorItem ? `${model.name(actorItem)} 보유 정보` : '각성체 보유 정보'} className="mp-large-dialog" action={<>{onSimulator && <button className="mp-plain" onClick={onSimulator}>스탯 시뮬레이터 ↗</button>}<button className="mp-plain" onClick={onCodex}>도감 열람 ↗</button></>} onClose={onBack}>
           <section className="mp-inventory-content">
             <Profile model={model} data={data} id={id} editing />
             <div className="mp-row mp-between mp-wrap">
@@ -314,7 +312,7 @@ export class InventoryPreview extends React.Component<InventoryProps, { query: s
               </section>
             </>}
           </section>
-        </>}
+        </ModalDialog>}
       </div>
     </>;
   }

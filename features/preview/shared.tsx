@@ -110,3 +110,19 @@ export function Selector({ label, value, onChange, options, ariaLabel }: {
           </option>)}
         </select>
       </label>; }
+
+export class ModalDialog extends React.Component<{title:string;ariaLabel?:string;className?:string;action?:React.ReactNode;onClose:()=>void;children?:React.ReactNode}>{
+ private dialog:HTMLDialogElement|null=null;
+ private previous:HTMLElement|null=null;
+ componentDidMount(){this.previous=document.activeElement instanceof HTMLElement?document.activeElement:null;if(this.dialog&&!this.dialog.open)this.dialog.showModal();}
+ componentWillUnmount(){if(this.dialog?.open)this.dialog.close();if(this.previous?.isConnected)this.previous.focus();}
+ render(){const {title,ariaLabel,className='',action,onClose,children}=this.props;
+  return <dialog className={('mp-item-dialog '+className).trim()} aria-label={ariaLabel||title} ref={n=>{this.dialog=n;}} onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
+   <div className="mp-dialog-header">
+    <h2>{title}</h2>
+    <div className="mp-row mp-wrap">{action}<button type="button" className="mp-plain mp-dialog-close" aria-label="팝업 닫기" onClick={onClose}>×</button></div>
+   </div>
+   <div className="mp-dialog-body">{children}</div>
+  </dialog>;
+ }
+}

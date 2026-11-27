@@ -186,8 +186,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
   const setSid=covenantSetSource(input?.preset??null,catalog);
   const setEffects=setSid?(catalog.records[setSid]?.setEffects as (EffectNode&{set:number})[]|undefined):undefined;
   const equippedWheelRows=input?input.wheels.map((w,i)=>w?{slot:i+1,wheel:w,item:catalog.items[w.id],row:catalog.records[catalog.items[w.id]?.sourceId||'']}:null).filter((x):x is NonNullable<typeof x>=>!!x&&!!x.row):[];
-  const statTalents=input?rules.filter(r=>r.kind==='talent'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id):[];
-  const leveledSkills=input?rules.filter(r=>r.kind==='skill'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id).sort((a,b)=>(SKILL_ORDER.indexOf(a.slot||'')<0?99:SKILL_ORDER.indexOf(a.slot||''))-(SKILL_ORDER.indexOf(b.slot||'')<0?99:SKILL_ORDER.indexOf(b.slot||''))):[];
+  const statTalents=input?rules.filter(r=>r.kind==='talent'&&r.family!=='madness_omen'&&describeGrowth(r,catalog).type==='leveled'&&!!r.id):[];
 
   const renderGrowthRow=(r:EffectNode)=>{
    if(!input||!r.id)return null;
@@ -258,7 +257,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        <div className="sim-growth">{statTalents.map(renderGrowthRow)}</div>
        {rules.some(r=>r.id?.includes('silverheart-resonance'))&&<label className="mp-field sim-extra-field"><span>친밀도</span><input aria-label="친밀도" type="number" min={0} step={1} value={input.context?.affinity??0} onChange={e=>{const n=Number(e.target.value);if(Number.isSafeInteger(n)&&n>=0)editContext({affinity:n});}}/></label>}
        {input.environment==='astral-reign'&&rules.some(r=>r.id==='talent.faros.soulforge-aptitude')&&<label className="mp-field sim-extra-field"><span>다른 렘리아 각성체 수</span><select aria-label="다른 렘리아 각성체 수" value={input.context?.lemurians??0} onChange={e=>editContext({lemurians:Number(e.target.value)})}>{[0,1,2,3].map(n=><option key={n} value={n}>{n}명</option>)}</select></label>}
-       {mode==='virtual'&&leveledSkills.length>0&&<details className="sim-detail-box" open><summary>스킬 레벨 ({leveledSkills.length})</summary><div className="sim-growth">{leveledSkills.map(renderGrowthRow)}</div></details>}
+
       </div>
 
       <div className="sim-section">
@@ -270,7 +269,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
         {[0,1].map(i=>{
          const w=input.wheels[i];
          return <div className="sim-wheel" key={i}>
-          <button type="button" className="sim-wheel-trigger" aria-label={`명륜 ${i+1} 선택`} onClick={()=>this.setState({wheelPicker:i,wheelQuery:'',wheelFilter:''})}>
+          <button type="button" className={'sim-wheel-trigger'+(w?'':' is-empty')} aria-label={`명륜 ${i+1} 선택`} onClick={()=>this.setState({wheelPicker:i,wheelQuery:'',wheelFilter:''})}>
            <Thumb model={model} item={w?catalog.items[w.id]:undefined} size={38}/>
            <span><b>{w?model.name(catalog.items[w.id]):`명륜 ${i+1} 선택`}</b>{w&&<small>{wheelOption(model,w.id)}</small>}</span>
           </button>
@@ -310,8 +309,17 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
         {input.preset&&!presets.some(p=>p.id===input.preset?.id)&&input.preset.id!=='sim-new'&&<option value={input.preset.id}>{input.preset.name} (복사본)</option>}
        </select>
        {mode==='virtual'&&input.preset&&<label className="mp-field sim-extra-field"><span>비밀계약 세트</span><select aria-label="비밀계약 세트" value={input.preset.setId} onChange={e=>modifyPreset(p=>{p.setId=e.target.value;p.customSet=p.setId?'':'직접 입력';})}><option value="">미설정</option>{Object.values(catalog.items).filter(i=>i.kind==='covenant').map(i=><option key={i.id} value={i.id}>{model.name(i)}</option>)}</select></label>}
-       <div className="sim-check-row">
-        <label className="sim-soul-check"><input type="checkbox" checked={input.bond} disabled={mode==='owned'||!input.preset} onChange={e=>edit({bond:e.target.checked})}/> 결속 적용 (주 옵션 +50%)</label>
+       <div className="sim-bond-section">
+        <div className="mp-row mp-between mp-wrap">
+         <span className="sim-bond-label">파츠별 결속 (주 옵션 +50%)</span>
+         {mode==='virtual'&&input.preset&&<label className="sim-soul-check sim-bond-all"><input type="checkbox" checked={input.bond&&input.preset.parts.every(pt=>pt.bonded!==false)} onChange={e=>{const on=e.target.checked;const next=structuredClone(input.preset!);next.parts.forEach(pt=>{pt.bonded=on;});edit({preset:next,bond:on});}}/> 전체</label>}
+        </div>
+        <div className="sim-bond-parts" role="group" aria-label="파츠별 결속">
+         {ROMAN.map((label,idx)=>{
+          const checked=!!input.preset&&input.bond&&input.preset.parts[idx]?.bonded!==false;
+          return <label key={label} className="sim-bond-part"><input type="checkbox" aria-label={`${label}번 파츠 결속`} checked={checked} disabled={mode==='owned'||!input.preset} onChange={e=>{if(!input.preset)return;const on=e.target.checked;const next=structuredClone(input.preset);next.parts.forEach((pt,pi)=>{const cur=input.bond&&pt.bonded!==false;pt.bonded=pi===idx?on:cur;});edit({preset:next,bond:next.parts.some(pt=>pt.bonded)});}}/><span>{label}</span></label>;
+         })}
+        </div>
        </div>
        {setSid==='covenant-0021'&&<label className="mp-field sim-extra-field"><span>촉수 수 (0~10)</span><input aria-label="촉수 수" type="number" min={0} max={10} value={input.context?.cocoonTentacles??0} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=10)editContext({cocoonTentacles:n});}}/></label>}
        {setEffects&&setEffects.length>0&&<details className="sim-detail-box"><summary>비밀계약 세트 효과 보기</summary>{setEffects.map(e=><div key={e.set} className="sim-effect-item"><b>{e.set}세트 효과</b><EffectDescription model={model} row={e}/></div>)}</details>}
