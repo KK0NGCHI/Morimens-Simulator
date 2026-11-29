@@ -1735,3 +1735,37 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* D-Zone per-member covenant selector & in-game code import dialog */
+.mori-preview .mp-deck-covenant {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 30px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.mori-preview .mp-code-feedback {
+  margin-top: var(--mp-s2);
+  word-break: break-all;
+}
+
+.mori-preview .mp-ingame-import {
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-import-preview {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
+}
+
+.mori-preview .mp-import-row {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}

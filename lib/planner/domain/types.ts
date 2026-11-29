@@ -16,10 +16,10 @@ export interface Item {id:string;kind:'character'|'wheel'|'key'|'covenant';name:
 export interface Catalog {
   version:string;items:Record<string,Item>;actors:Record<string,Actor>;
   records:Record<string,EffectNode>;slotPools:StatId[][];
-  wheelSources:Record<string,{id:string;rarity:string;mainstatKey:string}>;
+  wheelSources:Record<string,{id:string;rarity:string;mainstatKey:string;lineupToken?:string}>;
   math:{growthStartLevel:number;series:{seriesKey:string;baseValue:string;perLevel:string}[]};
 }
-export interface Member {id:string|null;wheels:[string|null,string|null]}
+export interface Member {id:string|null;wheels:[string|null,string|null];covenant?:string|null}
 export interface Deck {id:number;name:string;stage:string;characters:[Member,Member,Member,Member];key:string|null}
 export type LevelValue = {state:'recorded';value:number}|{state:'fixed';value:5;reason:'limited-potential'};
 export interface Progression {level:number|null;talents:Record<string,LevelValue>;skills:Record<string,{state:'recorded';value:number}>}

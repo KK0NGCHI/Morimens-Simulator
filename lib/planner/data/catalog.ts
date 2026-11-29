@@ -3,7 +3,7 @@ import type {Actor,Catalog,EffectNode,Item,StatId} from '../domain/types.ts';
 export interface RawGame {
   revision:string;core:Item[];masterAdditions:Item[];
   catalog:{version:string;sets:Item[];slotPools:StatId[][];stats:{id:string;name:string}[];keyDetails?:Record<string,{description:string;tags?:string[]}>};
-  sourceIndex:{awakeners:Actor[];wheels:{id:string;name:string;kind:string;rarity:string;mainstatKey:string}[];math:Catalog['math']};
+  sourceIndex:{awakeners:Actor[];wheels:{id:string;name:string;kind:string;rarity:string;mainstatKey:string;lineupToken?:string}[];math:Catalog['math']};
   records:Record<string,EffectNode>;sourceIcons:Record<string,string>;
 }
 const statKeys:Record<string,string>={CRIT_RATE:'crit',CRIT_DMG:'critDmg',REALM_MASTERY:'mastery',DMG_AMP:'amp',ALIEMUS_REGEN:'aliemus',KEYFLARE_REGEN:'keyflare',SIGIL_YIELD:'sigil',DEATH_RESISTANCE:'resist'};

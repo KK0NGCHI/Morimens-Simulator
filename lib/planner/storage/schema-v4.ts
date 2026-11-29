@@ -27,7 +27,7 @@ export function validateCanonical(input:unknown,catalog:Catalog):asserts input i
   const decks=new Set<number>();let maximum=0;
   for(const d of x.decks){ensure(plain(d)&&Number.isSafeInteger(d.id)&&d.id>0&&!decks.has(d.id)&&text(d.name,200)&&text(d.stage,500),'deck_shape');decks.add(d.id);maximum=Math.max(maximum,d.id);
     ensure(d.key===null||validId(d.key),'deck_key');ensure(Array.isArray(d.characters)&&d.characters.length===4,'member_count');
-    for(const m of d.characters)ensure(plain(m)&&(m.id===null||validId(m.id))&&Array.isArray(m.wheels)&&m.wheels.length===2&&m.wheels.every(id=>id===null||validId(id)),'member_shape');
+    for(const m of d.characters)ensure(plain(m)&&(m.id===null||validId(m.id))&&(m.covenant===undefined||m.covenant===null||validId(m.covenant))&&Array.isArray(m.wheels)&&m.wheels.length===2&&m.wheels.every(id=>id===null||validId(id)),'member_shape');
   }
   ensure(Number.isSafeInteger(x.next)&&x.next>maximum&&typeof x.season==='boolean','deck_next');
   ensure(plain(x.inventory)&&Object.keys(x.inventory).length<=10000,'inventory_shape');

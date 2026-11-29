@@ -5,7 +5,8 @@ import type { PlannerV4, Deck } from '../../lib/planner/domain/types.ts';
 import { diagnoseDecks, selectionIssue, SUPPORT_ID, usageConflict } from '../../lib/planner/domain/deck-rules.ts';
 import type { Selection } from '../../lib/planner/domain/deck-rules.ts';
 import type { Command } from '../../lib/planner/storage/commands.ts';
-import { PageHeading, Thumb } from './shared.tsx';
+import { ModalDialog, PageHeading, Thumb } from './shared.tsx';
+import { decodeIngameDeckCode, encodeIngameDeckCode } from '../../lib/planner/domain/ingame-codec.ts';
 import { EffectTooltip } from './EffectTooltip.tsx';
 import { imagePath, characterMeta, actorType, wheelOption, REALMS, STAT_NAMES } from './model.ts';
 import type { PreviewModel } from './model.ts';
@@ -38,7 +39,7 @@ class DeckName extends React.Component<RenameProps, { editing: boolean; value: s
   }
 }
 
-function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQuery, command, onCodex, busy, realm, onRealm, wheelFilter, onWheelFilter, onlyAvailable, onOnlyAvailable }: {
+function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQuery, command, onCodex, busy, realm, onRealm, wheelFilter, onWheelFilter, onlyAvailable, onOnlyAvailable, codeMessage, onCodeMessage, importOpen, onImportOpen, importText, onImportText }: {
   model: PreviewModel;
   data: PlannerV4;
   deckId: number;
@@ -56,6 +57,12 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
   onOnlyAvailable: (v: boolean) => void;
   realm: string;
   onRealm: (realm: string) => void;
+  codeMessage: string;
+  onCodeMessage: (v: string) => void;
+  importOpen: boolean;
+  onImportOpen: (v: boolean) => void;
+  importText: string;
+  onImportText: (v: string) => void;
 }) {
   const deck = data.decks.find(d => d.id === deckId) || data.decks[0];
   const allIssues = diagnoseDecks(data, model.catalog);
@@ -76,6 +83,23 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
       document.querySelector('.mp-formation')?.scrollIntoView({ block: 'start' });
     }
   };
+  const covenants = Object.values(model.catalog.items).filter(i => i.kind === 'covenant');
+  const copyIngameCode = async () => {
+    const { code, warnings } = encodeIngameDeckCode(deck, model.catalog);
+    try {
+      await navigator.clipboard.writeText(code);
+      onCodeMessage(warnings.length ? `코드 복사 완료 (${code}) · ${warnings[0]}` : `인게임 코드를 복사했습니다: ${code}`);
+    } catch {
+      window.prompt('아래 인게임 덱 코드를 복사해 주세요.', code);
+      onCodeMessage(`인게임 코드 생성: ${code}`);
+    }
+  };
+  let decodedPreview: ReturnType<typeof decodeIngameDeckCode> | null = null;
+  let decodeError = '';
+  if (importOpen && importText.trim()) {
+    try { decodedPreview = decodeIngameDeckCode(importText, model.catalog); }
+    catch (e) { decodeError = e instanceof Error ? e.message : String(e); }
+  }
   const currentSummary = deckSummary(deck, model);
   const realmEntries = [...currentSummary.realmCounts.entries()];
   const roleSummary = ['공격형', '방어형', '보조형'].map(r => [r, currentSummary.roleCounts.get(r) ?? 0] as const).filter(([, c]) => c > 0).map(([r, c]) => `${r} ${c}`).join(' · ');
@@ -97,7 +121,10 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
       <section className="mp-panel mp-formation">
         <div className="mp-row mp-between mp-wrap">
           <DeckName key={deck.id} deck={deck} command={command} />
-          <details className="mp-more">
+          <div className="mp-row mp-wrap">
+            <button type="button" className="mp-plain" disabled={busy} onClick={() => void copyIngameCode()}>코드 복사</button>
+            <button type="button" className="mp-plain" disabled={busy} onClick={() => { onImportText(''); onImportOpen(true); }}>코드 가져오기</button>
+            <details className="mp-more">
             <summary aria-label="덱 관리" title="더보기"><span aria-hidden="true">···</span></summary>
             <div>
               <button onClick={() => { const n = window.prompt('덱 이름', deck.name); if (n?.trim()) void command({ type: 'rename-deck', id: deck.id, name: n }); }}>이름 변경</button>
@@ -106,7 +133,9 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
               <button className="mp-danger" disabled={data.decks.length <= 5} onClick={() => { if (window.confirm('이 덱을 삭제할까요?')) void command({ type: 'delete-deck', id: deck.id, confirmed: true }); }}>삭제</button>
             </div>
           </details>
+          </div>
         </div>
+        {codeMessage && <p role="status" className="mp-feedback mp-code-feedback">{codeMessage}</p>}
         <div className="mp-deck-meta-bar">
           {realmEntries.length > 0 ? realmEntries.map(([r, c]) => <span key={r} className={`mp-realm-badge is-${r}`}>{REALMS[r] || r} {c}</span>) : <small>편성된 각성체 없음</small>}
           {realmEntries.length === 1 && currentSummary.filled === 4 && <span className="mp-tag">순수 계역</span>}
@@ -139,6 +168,10 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
                   </button></EffectTooltip></div>;
                 })}
               </div>
+              <select className="mp-deck-covenant" aria-label={`${i + 1}번 각성체 비밀계약`} disabled={busy || m.id === SUPPORT_ID} value={m.id === SUPPORT_ID ? '' : (m.covenant || '')} onChange={e => void command({ type: 'set-deck-covenant', deckId: deck.id, index: i, covenantId: e.currentTarget.value || null })}>
+                <option value="">비밀계약 미장착</option>
+                {covenants.map(c => <option key={c.id} value={c.id}>{model.name(c)}</option>)}
+              </select>
             </article>;
           })}
         </div>
@@ -170,10 +203,33 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
         </div>}
       </aside>
     </div>
+    {importOpen && <ModalDialog title="인게임 덱 코드 가져오기" className="mp-codex-dialog" onClose={() => onImportOpen(false)}>
+      <div className="mp-ingame-import">
+        <textarea aria-label="인게임 덱 코드 입력" rows={4} placeholder="인게임에서 복사한 @@...@@ 코드 또는 전체 공유 텍스트를 붙여넣어 주세요." value={importText} onChange={e => onImportText(e.currentTarget.value)} />
+        {decodeError && <p role="alert" className="mp-warning mp-error">{decodeError}</p>}
+        {decodedPreview && <div className="mp-import-preview">
+          {decodedPreview.characters.map((m, idx) => <div key={idx} className="mp-import-row">
+            <strong>{idx + 1}. {m.id ? name(m.id) : '빈 슬롯'}</strong>
+            <small>{[m.wheels[0] ? name(m.wheels[0]) : '—', m.wheels[1] ? name(m.wheels[1]) : '—', m.covenant ? name(m.covenant) : '비밀계약 없음'].join(' · ')}</small>
+          </div>)}
+          <div className="mp-import-row"><strong>은열쇠</strong><small>{decodedPreview.key ? name(decodedPreview.key) : '미장착'}</small></div>
+        </div>}
+        <div className="mp-row mp-between mp-wrap">
+          <button type="button" onClick={() => onImportOpen(false)}>취소</button>
+          <button type="button" className="mp-primary" disabled={busy || !decodedPreview} onClick={async () => {
+            if (!decodedPreview) return;
+            if (await command({ type: 'import-ingame-deck', deckId: deck.id, characters: decodedPreview.characters, key: decodedPreview.key })) {
+              onImportOpen(false);
+              onCodeMessage(`${deck.name}에 인게임 덱 코드를 적용했습니다.`);
+            }
+          }}>현재 덱에 적용</button>
+        </div>
+      </div>
+    </ModalDialog>}
   </>;
 }
 
-export class DeckPreview extends React.Component<Omit<React.ComponentProps<typeof DeckContent>, 'wheelFilter' | 'onWheelFilter' | 'onlyAvailable' | 'onOnlyAvailable'>, { wheelFilter: string; onlyAvailable: boolean }> {
-  state = { wheelFilter: 'all', onlyAvailable: false };
-  render() { return <DeckContent {...this.props} wheelFilter={this.state.wheelFilter} onWheelFilter={wheelFilter => this.setState({ wheelFilter })} onlyAvailable={this.state.onlyAvailable} onOnlyAvailable={onlyAvailable => this.setState({ onlyAvailable })} />; }
+export class DeckPreview extends React.Component<Omit<React.ComponentProps<typeof DeckContent>, 'wheelFilter' | 'onWheelFilter' | 'onlyAvailable' | 'onOnlyAvailable' | 'codeMessage' | 'onCodeMessage' | 'importOpen' | 'onImportOpen' | 'importText' | 'onImportText'>, { wheelFilter: string; onlyAvailable: boolean; codeMessage: string; importOpen: boolean; importText: string }> {
+  state = { wheelFilter: 'all', onlyAvailable: false, codeMessage: '', importOpen: false, importText: '' };
+  render() { return <DeckContent {...this.props} wheelFilter={this.state.wheelFilter} onWheelFilter={wheelFilter => this.setState({ wheelFilter })} onlyAvailable={this.state.onlyAvailable} onOnlyAvailable={onlyAvailable => this.setState({ onlyAvailable })} codeMessage={this.state.codeMessage} onCodeMessage={codeMessage => this.setState({ codeMessage })} importOpen={this.state.importOpen} onImportOpen={importOpen => this.setState({ importOpen })} importText={this.state.importText} onImportText={importText => this.setState({ importText })} />; }
 }

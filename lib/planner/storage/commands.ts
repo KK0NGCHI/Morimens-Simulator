@@ -1,5 +1,5 @@
 import {ownedExalt,setSharedExalt,reconcileSharedExalt} from '../domain/shared-exalt.ts';
-import type {Catalog,PlannerV4,Preset,Progression} from '../domain/types.ts';
+import type {Catalog,Deck,PlannerV4,Preset,Progression} from '../domain/types.ts';
 import {actorForUI} from '../domain/catalog.ts';
 import {enforceFixedGrowth,initialProgression,integer,validateRecordedGrowth} from '../domain/growth.ts';
 import {bindPreset} from '../domain/bond.ts';
@@ -26,6 +26,8 @@ export type Command =
   |{type:'clear-deck';id:number;confirmed:boolean}
   |{type:'clear-member';id:number;index:number}
   |{type:'clear-equipment';deckId:number;kind:'wheel'|'key';index:number;slot:number}
+  |{type:'set-deck-covenant';deckId:number;index:number;covenantId:string|null}
+  |{type:'import-ingame-deck';deckId:number;characters:Deck['characters'];key:string|null}
   |{type:'delete-deck';id:number;confirmed:boolean}
   |{type:'reset';confirmed:boolean};
 export function destructive(command:Command,current:PlannerV4):boolean {
@@ -58,12 +60,14 @@ export function applyCommand(current:PlannerV4,command:Command,catalog:Catalog,n
     case 'clone-preset':{const p=x.covenants.presets.find(p=>p.id===command.id);ensure(p,'unknown_preset');ensure(!x.covenants.presets.some(p=>p.id===command.newId),'duplicate_preset');const copy=structuredClone(p);copy.id=command.newId;copy.name=(copy.name+' 복제').slice(0,200);copy.status='planned';copy.createdAt=copy.updatedAt=now;x.covenants.presets.push(copy);break;}
     case 'update-preset':{const i=x.covenants.presets.findIndex(p=>p.id===command.preset.id);ensure(i>=0,'unknown_preset');if(command.preset.status!=='owned'&&x.bonds[command.preset.id]){ensure(command.confirmed,'confirmation_required');delete x.bonds[command.preset.id];}x.covenants.presets[i]={...structuredClone(command.preset),updatedAt:now};break;}
     case 'delete-preset':ensure(command.confirmed,'confirmation_required');ensure(x.covenants.presets.some(p=>p.id===command.id),'unknown_preset');delete x.bonds[command.id];x.covenants.presets=x.covenants.presets.filter(p=>p.id!==command.id);break;
-    case 'select':{const s=command.selection,issue=selectionIssue(x,catalog,s);ensure(!issue,issue||'selection');const d=getDeck(s.deckId);if(s.kind==='character'){d.characters[s.index].id=s.itemId;if(s.itemId==='__support__')d.characters[s.index].wheels=[null,null];}else if(s.kind==='wheel')d.characters[s.index].wheels[s.slot]=s.itemId;else d.key=s.itemId;break;}
+    case 'select':{const s=command.selection,issue=selectionIssue(x,catalog,s);ensure(!issue,issue||'selection');const d=getDeck(s.deckId);if(s.kind==='character'){d.characters[s.index].id=s.itemId;if(s.itemId==='__support__'){d.characters[s.index].wheels=[null,null];delete d.characters[s.index].covenant;}}else if(s.kind==='wheel')d.characters[s.index].wheels[s.slot]=s.itemId;else d.key=s.itemId;break;}
     case 'add-deck':ensure(x.decks.length<100,'deck_count');x.decks.push(emptyDeck(x.next++));break;
     case 'clone-deck':ensure(x.decks.length<100,'deck_count');x.decks.push(cloneDeck(getDeck(command.id),x.next++));break;
     case 'rename-deck':ensure(command.name.trim().length>0,'deck_name');getDeck(command.id).name=command.name.trim().slice(0,36);break;
     case 'clear-deck':ensure(command.confirmed,'confirmation_required');getDeck(command.id).characters=emptyDeck(command.id).characters;getDeck(command.id).key=null;break;
     case 'clear-equipment':{const d=getDeck(command.deckId);if(command.kind==='key')d.key=null;else{ensure(integer(command.index,0,3)&&integer(command.slot,0,1),'member_index');d.characters[command.index].wheels[command.slot]=null;}break;}
+    case 'set-deck-covenant':{const d=getDeck(command.deckId);ensure(integer(command.index,0,3),'member_index');ensure(command.covenantId===null||catalog.items[command.covenantId]?.kind==='covenant','unknown_item');if(command.covenantId)d.characters[command.index].covenant=command.covenantId;else delete d.characters[command.index].covenant;break;}
+    case 'import-ingame-deck':{const d=getDeck(command.deckId);ensure(command.key===null||catalog.items[command.key]?.kind==='key','unknown_item');d.characters=command.characters.map(m=>{ensure(m.id===null||catalog.items[m.id]?.kind==='character','unknown_item');ensure(m.wheels.every(w=>w===null||catalog.items[w]?.kind==='wheel'),'unknown_item');ensure(m.covenant===undefined||m.covenant===null||catalog.items[m.covenant]?.kind==='covenant','unknown_item');return m.covenant?{id:m.id,wheels:[m.wheels[0],m.wheels[1]],covenant:m.covenant}:{id:m.id,wheels:[m.wheels[0],m.wheels[1]]};}) as Deck['characters'];d.key=command.key;break;}
     case 'clear-member':ensure(Number.isInteger(command.index)&&command.index>=0&&command.index<4,'member_index');getDeck(command.id).characters[command.index]={id:null,wheels:[null,null]};break;
     case 'delete-deck':ensure(command.confirmed,'confirmation_required');getDeck(command.id);ensure(x.decks.length>5,'minimum_five_decks');x.decks=x.decks.filter(d=>d.id!==command.id);break;
     case 'reset':ensure(command.confirmed,'confirmation_required');x.decks=Array.from({length:5},(_,i)=>emptyDeck(i+1));x.next=6;x.inventory={};x.bonds={};x.season=true;break;
