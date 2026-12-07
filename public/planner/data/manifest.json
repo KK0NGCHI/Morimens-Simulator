@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "d7dec9f5678684e4f2d2cd35687e7526952140b2e1d8feb5162e20b9f9c199ff",
+  "version": "b047531bfc617c2980980842a7b5763cd166c0581f250173bdc48ff5e53572f8",
   "game": {
-    "url": "game.ed7bee9e1a356fee.json",
-    "sha256": "ed7bee9e1a356fee810607911ffbbf75162df9930994fd4e648f212614f53d47"
+    "url": "game.4b869023787d416b.json",
+    "sha256": "4b869023787d416bcd5a02ea26afaa1fb0d23d17a67c04fa32e9a04e385d43ed"
   },
   "translations": {
     "url": "translations.33269d71767791c7.json",
