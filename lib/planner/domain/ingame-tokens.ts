@@ -20,7 +20,10 @@ export const COVENANT_LINEUP_TOKENS: Record<string, string> = {
   "covenant-0018": "A",
   "covenant-0019": "v",
   "covenant-0020": "w",
-  "covenant-0021": "C"
+  "covenant-0021": "C",
+  "covenant-0022": "H",
+  "covenant-0023": "I",
+  "covenant-0024": "J"
 };
 export const KEY_LINEUP_TOKENS: Record<string, string> = {
   "k1": "h",
@@ -78,5 +81,6 @@ export const KEY_LINEUP_TOKENS: Record<string, string> = {
   "k53": "V",
   "k54": "X",
   "k55": "1",
-  "k56": "8"
+  "k56": "8",
+  "k57": "xc"
 };

@@ -11,7 +11,7 @@ test('wheel rarity sort preserves old-to-new order within each rarity',()=>{
   const rank={SSR:0,SR:1,R:2,N:3};
   for(let i=1;i<sorted.length;i++) assert.ok(rank[sorted[i-1].rarity]<=rank[sorted[i].rarity]);
   for(const rarity of Object.keys(rank)) assert.deepEqual(sorted.filter(x=>x.rarity===rarity),wheels.filter(x=>x.rarity===rarity));
-  assert.equal(sorted.filter(x=>x.rarity==='SSR').at(-1).sourceId,'wheel-0184');
+  assert.equal(sorted.filter(x=>x.rarity==='SSR').at(-1).sourceId,'wheel-0187');
 });
 test('plain Korean keeps grammatical predicates, source English and game tokens',()=>{
   assert.equal(plainKorean('효과가 발동합니다. 카드를 뽑습니다. {Team Unique} [StateArg1]개를 획득합니다. 할 수 있습니다.'),

@@ -23,7 +23,7 @@ test('resolver exposes actual control tokens without modifying its text',()=>{
 });
 test('every existing catalog asset has a byte-identical ASCII alias (one intentional missing key)',()=>{
  const game=JSON.parse(readFileSync('data-source/game.json','utf8'));const missing:string[]=[];let count=0;
- for(const i of [...game.core,...game.masterAdditions,...game.catalog.sets]){const path=i.img||game.sourceIcons[i.sourceId];if(!path){missing.push(i.id);continue;}const ext=path.match(/\.[A-Za-z0-9]+$/)[0].toLowerCase();const alias='public/planner/assets/catalog/'+i.id+ext;assert.ok(existsSync(alias),alias);assert.equal(createHash('sha256').update(readFileSync(alias)).digest('hex'),createHash('sha256').update(readFileSync('public/planner/'+path)).digest('hex'),i.id);count++;}assert.deepEqual(missing,['k33']);assert.equal(count,288);
+ for(const i of [...game.core,...game.masterAdditions,...game.catalog.sets]){const path=i.img||game.sourceIcons[i.sourceId];if(!path){missing.push(i.id);continue;}const ext=path.match(/\.[A-Za-z0-9]+$/)[0].toLowerCase();const alias='public/planner/assets/catalog/'+i.id+ext;assert.ok(existsSync(alias),alias);assert.equal(createHash('sha256').update(readFileSync(alias)).digest('hex'),createHash('sha256').update(readFileSync('public/planner/'+path)).digest('hex'),i.id);count++;}assert.deepEqual(missing,['k33']);assert.equal(count,296);
 });
 test('ordinary Arithmetica cost stays plain; Strength reduction uses debuff color',()=>{
  const v=styled('산출력 소모가 1 감소한다. 모든 적의 힘을 11만큼 임시로 줄인다. 광기 10을 소모한다. 광기 15를 획득한다.');

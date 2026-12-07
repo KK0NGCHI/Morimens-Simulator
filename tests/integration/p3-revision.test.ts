@@ -41,6 +41,6 @@ test('Ramona variants share exalt without sharing ownership; old mismatches pres
 });
 test('bulk key registration is idempotent and refuses non-key IDs',async()=>{
  const {repo}=setup();const ids=Object.values(catalog.items).filter(i=>i.kind==='key').map(i=>i.id);
- assert.equal((await repo.dispatch({type:'bulk-keys',ids})).ok,true);assert.equal(ids.filter(id=>repo.getSnapshot().confirmed!.inventory[id]?.owned).length,56);
+ assert.equal((await repo.dispatch({type:'bulk-keys',ids})).ok,true);assert.equal(ids.filter(id=>repo.getSnapshot().confirmed!.inventory[id]?.owned).length,57);
  assert.equal((await repo.dispatch({type:'bulk-keys',ids})).ok,true);assert.equal((await repo.dispatch({type:'bulk-keys',ids:['c1']})).ok,false);
 });

@@ -5,16 +5,16 @@ import {createDescriptionResolver,effectParagraphs} from '../../lib/planner/doma
 import {createReferenceContext} from '../../lib/planner/domain/reference-context.ts';
 import type {EffectNode} from '../../lib/planner/domain/types.ts';
 
-test('all family ranges and 34 limited actors are identified from original IDs, not order',()=>{
+test('all family ranges and 35 limited actors are identified from original IDs, not order',()=>{
   let locked=0;for(const [family,min,max]of [['madness_omen',1,12],['soulforge_aptitude',0,10],['gnostic_potential',0,5]]as const) {
-    const rows=Object.values(catalog.records).filter(r=>r.family===family).reverse();assert.equal(rows.length,62);
+    const rows=Object.values(catalog.records).filter(r=>r.family===family).reverse();assert.equal(rows.length,63);
     for(const row of rows){const d=describeGrowth(row,catalog);assert.equal(d.type,'leveled');if(d.type!=='leveled')continue;assert.equal(d.min,min);assert.equal(d.max,max);assert.equal(normalizeGrowth(row,max+1,catalog),d.lockedLevel??null);if(d.lockedLevel){locked++;assert.equal(normalizeGrowth(row,0,catalog),5);}else assert.equal(normalizeGrowth(row,min,catalog),min);}
-  }assert.equal(locked,34);
+  }assert.equal(locked,35);
 });
-test('373 scaling skills, 61 fixed skills, 48 passive effects and 22 dependent E effects have distinct descriptors',()=>{
+test('379 scaling skills, 62 fixed skills, 50 passive effects and 22 dependent E effects have distinct descriptors',()=>{
   let skills=0,fixed=0,passive=0,dependent=0;
   for(const row of Object.values(catalog.records)){const d=describeGrowth(row,catalog);if(row.kind==='skill'){if(d.type==='leveled'){skills++;assert.deepEqual([d.min,d.max],[1,6]);}else fixed++;}if(row.family==='passive'){passive++;assert.equal(d.type,'fixed-effect');}if(d.type==='dependent-effect')dependent++;}
-  assert.deepEqual([skills,fixed,passive,dependent],[373,61,48,22]);
+  assert.deepEqual([skills,fixed,passive,dependent],[379,62,50,22]);
 });
 test('limited potential is forced to 5 in normalized records and calculations; other values stay unrecorded',()=>{
   const p=enforceFixedGrowth('c1',undefined,catalog)!;assert.equal(p.level,null);assert.deepEqual(p.skills,{});assert.equal(Object.keys(p.talents).length,1);

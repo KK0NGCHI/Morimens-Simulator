@@ -4,7 +4,7 @@ import type {SimContext} from './passive-rules.ts';
 // Each preset represents six parts of one set. The 3-piece effect belongs to
 // the stat snapshot used by character passives; the 6-piece effect does not.
 const THREE:Record<string,StatId>={
- 'covenant-0001':'mastery','covenant-0002':'aliemus','covenant-0003':'crit','covenant-0004':'critDmg','covenant-0005':'crit','covenant-0006':'resist','covenant-0007':'resist','covenant-0008':'mastery','covenant-0009':'keyflare','covenant-0010':'amp','covenant-0011':'mastery','covenant-0012':'aliemus','covenant-0013':'keyflare','covenant-0014':'critDmg','covenant-0015':'sigil','covenant-0016':'resist','covenant-0017':'amp','covenant-0018':'sigil','covenant-0019':'keyflare','covenant-0020':'amp','covenant-0021':'crit',
+ 'covenant-0001':'mastery','covenant-0002':'aliemus','covenant-0003':'crit','covenant-0004':'critDmg','covenant-0005':'crit','covenant-0006':'resist','covenant-0007':'resist','covenant-0008':'mastery','covenant-0009':'keyflare','covenant-0010':'amp','covenant-0011':'mastery','covenant-0012':'aliemus','covenant-0013':'keyflare','covenant-0014':'critDmg','covenant-0015':'sigil','covenant-0016':'resist','covenant-0017':'amp','covenant-0018':'sigil','covenant-0019':'keyflare','covenant-0020':'amp','covenant-0021':'crit','covenant-0022':'aliemus','covenant-0023':'resist','covenant-0024':'crit',
 };
 export const CONDITIONAL_SIX_PIECE_SETS = new Set(['covenant-0004', 'covenant-0014', 'covenant-0021']);
 
