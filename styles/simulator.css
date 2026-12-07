@@ -561,7 +561,7 @@
   top: 45%;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--mp-overlay-bg);
   color: var(--mp-accent);
   font-size: 11px;
   line-height: var(--mp-lh-compact);

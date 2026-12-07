@@ -1,7 +1,8 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import type { EffectNode, Item } from '../../lib/planner/domain/types.ts';
 import { semanticEffectLines } from './korean-effects.ts';
-import { buildVocabulary, namedCardControls } from './effect-keywords.ts';
+import { buildVocabulary, namedCardControls, KEYWORD_TOOLTIPS } from './effect-keywords.ts';
 import type { EffectVocabulary } from './effect-keywords.ts';
 import { imagePath } from './model.ts';
 import type { PreviewModel } from './model.ts';
@@ -87,7 +88,60 @@ function effectVocabulary(model?:PreviewModel,row?:EffectNode,controls:readonly 
  return words;
 }
 export function Effect({text,model,row,controls=[]}:{text:string;model?:PreviewModel;row?:EffectNode;controls?:readonly {key:string;text:string}[]}){
- return <div className="mp-effect">{semanticEffectLines(text,effectVocabulary(model,row,controls,text)).map((line,i)=><p key={i}>{line.map((part,j)=>part.category==='text'?part.text:<span className={'mp-effect-'+part.category} key={j}>{part.text}</span>)}</p>)}</div>;
+ return <div className="mp-effect">{semanticEffectLines(text,effectVocabulary(model,row,controls,text)).map((line,i)=><p key={i}>{line.map((part,j)=>{if(part.category==='text')return part.text;const tip=KEYWORD_TOOLTIPS[part.text];return <span className={'mp-effect-'+part.category+(tip?' has-tip':'')} data-tip={tip||undefined} tabIndex={tip?0:undefined} key={j}>{part.text}</span>;})}</p>)}</div>;
+}
+
+export class TermTooltipLayer extends React.Component<Record<string, never>, { term: string; tip: string; left: number; top: number; up: boolean; container: Element | null } | { term: null }> {
+ state: { term: string; tip: string; left: number; top: number; up: boolean; container: Element | null } | { term: null } = { term: null };
+ private activeEl: HTMLElement | null = null;
+ componentDidMount() {
+  document.addEventListener('mouseover', this.onEnter);
+  document.addEventListener('mouseout', this.onLeave);
+  document.addEventListener('focusin', this.onEnter);
+  document.addEventListener('focusout', this.onLeave);
+  document.addEventListener('keydown', this.onKey);
+  window.addEventListener('scroll', this.dismiss, true);
+ }
+ componentWillUnmount() {
+  document.removeEventListener('mouseover', this.onEnter);
+  document.removeEventListener('mouseout', this.onLeave);
+  document.removeEventListener('focusin', this.onEnter);
+  document.removeEventListener('focusout', this.onLeave);
+  document.removeEventListener('keydown', this.onKey);
+  window.removeEventListener('scroll', this.dismiss, true);
+ }
+ private dismiss = () => { this.activeEl = null; if (this.state.term !== null) this.setState({ term: null }); };
+ private onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') this.dismiss(); };
+ private onEnter = (e: Event) => {
+  const el = (e.target as HTMLElement | null)?.closest?.('.has-tip[data-tip]') as HTMLElement | null;
+  if (!el) return;
+  const tip = el.getAttribute('data-tip');
+  if (!tip) return;
+  this.activeEl = el;
+  const rect = el.getBoundingClientRect();
+  const maxW = Math.min(260, window.innerWidth - 24);
+  const left = Math.max(12 + maxW / 2, Math.min(rect.left + rect.width / 2, window.innerWidth - 12 - maxW / 2));
+  const up = rect.top > 90;
+  const top = up ? rect.top - 8 : rect.bottom + 8;
+  const container = el.closest('dialog[open]') || document.querySelector('.mori-preview');
+  this.setState({ term: el.textContent || '', tip, left, top, up, container });
+ };
+ private onLeave = (e: Event) => {
+  if (!this.activeEl) return;
+  const rel = (e as MouseEvent | FocusEvent).relatedTarget as Node | null;
+  if (rel && this.activeEl.contains(rel)) return;
+  if ((e.target as HTMLElement | null)?.closest?.('.has-tip[data-tip]') === this.activeEl) this.dismiss();
+ };
+ render() {
+  if (!this.state.term || !this.state.container) return null;
+  return createPortal(
+   <div role="tooltip" className={'mp-term-tooltip' + (this.state.up ? ' is-up' : ' is-down')} style={{ left: this.state.left, top: this.state.top }}>
+    <strong>{this.state.term}</strong>
+    <span>{this.state.tip}</span>
+   </div>,
+   this.state.container,
+  );
+ }
 }
 export function EffectDescription({model,row,level,parent,templateOwner}:{model:PreviewModel;row:EffectNode;level?:number;parent?:EffectNode;templateOwner?:EffectNode}){if(row.family==='soulforge_aptitude'&&level===0)return null;const r=model.resolver.resolve(row,level,parent,templateOwner);return <Effect text={r.text} model={model} row={row.ownerAwakenerId?row:parent||row} controls={r.semanticControls}/>;}
 export function Selector({ label, value, onChange, options, ariaLabel }: {

@@ -516,15 +516,103 @@ body {
   margin-bottom: 0;
 }
 
-.mori-preview .mp-effect-attack-coefficient { color: var(--mp-effect-attack); font-weight: 700; }
-.mori-preview .mp-effect-defense-coefficient { color: var(--mp-effect-defense); font-weight: 700; }
-.mori-preview .mp-effect-health-coefficient { color: var(--mp-effect-health); font-weight: 700; }
-.mori-preview .mp-effect-aliemus { color: var(--mp-effect-aliemus); font-weight: 700; }
-.mori-preview .mp-effect-buff { color: var(--mp-effect-buff); font-weight: 700; }
+.mori-preview .mp-effect-attack-coefficient,
+.mori-preview .mp-effect-defense-coefficient,
+.mori-preview .mp-effect-health-coefficient,
+.mori-preview .mp-effect-aliemus,
+.mori-preview .mp-effect-buff,
 .mori-preview .mp-effect-debuff,
-.mori-preview .mp-effect-special-effect { color: var(--mp-effect-debuff); font-weight: 700; }
-.mori-preview .mp-effect-mechanic { color: var(--mp-effect-mechanic); font-weight: 700; }
-.mori-preview .mp-effect-skill-reference { color: inherit; font-weight: 650; }
+.mori-preview .mp-effect-special-effect,
+.mori-preview .mp-effect-mechanic,
+.mori-preview .mp-effect-skill-reference {
+  display: inline;
+  padding: 1px 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.mori-preview .mp-effect-attack-coefficient { color: var(--mp-effect-attack); background: var(--mp-effect-attack-bg); }
+.mori-preview .mp-effect-defense-coefficient { color: var(--mp-effect-defense); background: var(--mp-effect-defense-bg); }
+.mori-preview .mp-effect-health-coefficient { color: var(--mp-effect-health); background: var(--mp-effect-health-bg); }
+.mori-preview .mp-effect-aliemus { color: var(--mp-effect-aliemus); background: var(--mp-effect-aliemus-bg); }
+.mori-preview .mp-effect-buff { color: var(--mp-effect-buff); background: var(--mp-effect-buff-bg); }
+.mori-preview .mp-effect-debuff,
+.mori-preview .mp-effect-special-effect { color: var(--mp-effect-debuff); background: var(--mp-effect-debuff-bg); }
+.mori-preview .mp-effect-mechanic { color: var(--mp-effect-mechanic); background: var(--mp-effect-mechanic-bg); }
+.mori-preview .mp-effect-skill-reference { color: var(--mp-primary); background: var(--mp-effect-ref-bg); font-weight: 650; }
+
+/* HuijiWiki-style inline keyword definition indicator & portal tooltip */
+.mori-preview [class^="mp-effect-"].has-tip {
+  cursor: help;
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 3px;
+}
+.mori-preview .mp-term-tooltip {
+  position: fixed;
+  z-index: 2200;
+  transform: translate(-50%, -100%);
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 24px));
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: var(--mp-inline-tip-bg);
+  color: var(--mp-inline-tip-ink);
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+.mori-preview .mp-term-tooltip.is-down {
+  transform: translate(-50%, 0);
+}
+.mori-preview .mp-term-tooltip strong {
+  font-size: 12px;
+  font-weight: 750;
+  color: #ffffff;
+}
+.mori-preview .mp-term-tooltip span {
+  font-weight: 450;
+  opacity: 0.92;
+}
+
+/* Rarity pills */
+.mori-preview .mp-rarity-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+.mori-preview .mp-rarity-ssr { background: rgba(212, 148, 42, 0.16); color: #a66c0a; }
+.mori-preview[data-theme="dark"] .mp-rarity-ssr { color: #f3c15b; }
+.mori-preview .mp-rarity-sr { background: rgba(139, 92, 246, 0.15); color: #6d3cd4; }
+.mori-preview[data-theme="dark"] .mp-rarity-sr { color: #c4a6ff; }
+.mori-preview .mp-rarity-r { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+.mori-preview[data-theme="dark"] .mp-rarity-r { color: #7bb4ff; }
+.mori-preview .mp-rarity-n { background: var(--mp-subtle); color: var(--mp-muted); }
+
+/* Theme toggle button */
+.mori-preview .mp-theme-toggle {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: 6px;
+  background: var(--mp-surface);
+  color: var(--mp-ink);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.mori-preview .mp-theme-toggle:hover:not(:disabled) {
+  border-color: var(--mp-primary);
+  color: var(--mp-primary);
+}
 
 /* Realm color tokens */
 .mori-preview .mp-realm-badge {

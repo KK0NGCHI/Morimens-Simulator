@@ -5,7 +5,12 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--mp-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--mp-s4);
+  background: var(--mp-header-bg);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--mp-border);
 }
 
@@ -13,7 +18,11 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 144px));
   width: min(100%, 720px);
-  margin: 0 auto;
+}
+
+.mori-preview .mp-header .mp-theme-toggle {
+  position: absolute;
+  right: var(--mp-s4);
 }
 
 .mori-preview .mp-header nav button {
@@ -625,7 +634,7 @@
   right: 0;
   transform: translateY(-50%);
   z-index: 1;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--mp-overlay-bg);
   border-top: 1px solid var(--mp-line);
   border-bottom: 1px solid var(--mp-line);
   color: var(--mp-gold);
@@ -652,16 +661,28 @@
   position: fixed;
   z-index: 1000;
   overflow: auto;
-  padding: var(--mp-s3);
-  background: var(--mp-surface);
+  padding: 12px 14px;
+  background: var(--mp-tip-bg);
   color: var(--mp-ink);
-  border: 1px solid var(--mp-border);
+  border: 1px solid var(--mp-tip-border);
+  border-top: 3px solid var(--mp-primary);
   border-radius: var(--mp-radius);
   box-shadow: var(--mp-shadow);
   text-align: left;
 }
-.mori-preview .mp-item-tooltip h3 { margin-bottom: 4px; }
-.mori-preview .mp-item-tooltip > small { display: block; margin-bottom: var(--mp-s2); }
+.mori-preview .mp-item-tooltip[data-rarity="SSR"] { border-top-color: #d4942a; }
+.mori-preview .mp-item-tooltip[data-rarity="SR"] { border-top-color: #8b5cf6; }
+.mori-preview .mp-item-tooltip[data-rarity="R"] { border-top-color: #3b82f6; }
+.mori-preview .mp-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--mp-line);
+}
+.mori-preview .mp-tip-head h3 { margin: 0 0 2px; font-size: 14px; }
+.mori-preview .mp-tip-head small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--mp-muted); }
 .mori-preview .mp-touch-effect {
   display: none;
   position: absolute;
@@ -712,16 +733,19 @@
   align-items: center;
   text-align: center;
   width: 100%;
-  padding: var(--mp-s1);
+  padding: var(--mp-s2);
   gap: var(--mp-s1);
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius);
   background: transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
 
 .mori-preview .mp-collection-tile > button:hover:not(:disabled) {
-  background: transparent;
-  border-color: transparent;
+  background: var(--mp-tint);
+  border-color: var(--mp-border);
   color: var(--mp-primary);
+  transform: translateY(-1px);
 }
 
 .mori-preview .mp-collection-tile .mp-thumb,
@@ -800,7 +824,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--mp-radius-sm);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--mp-overlay-bg);
   border: 1px solid var(--mp-border);
   cursor: pointer;
   z-index: 1;
@@ -985,6 +1009,11 @@
   scroll-margin-top: 60px;
 }
 
+.mori-preview .mp-codex-section > h2 + .mp-effect-block,
+.mori-preview .mp-codex-section > .mp-effect-block + .mp-effect-block {
+  margin-top: var(--mp-s3);
+}
+
 .mori-preview .mp-talent-grid,
 .mori-preview .mp-inventory-talents {
   display: grid;
@@ -1000,12 +1029,27 @@
 .mori-preview .mp-growth-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 var(--mp-s5);
-  margin-top: var(--mp-s2);
+  gap: var(--mp-s3);
+  margin-top: var(--mp-s3);
   align-items: start;
 }
 
-.mori-preview .mp-effect-block,
+.mori-preview .mp-wide-skills {
+  display: grid;
+  gap: var(--mp-s3);
+  margin-top: var(--mp-s3);
+}
+
+.mori-preview .mp-effect-block {
+  padding: 14px 16px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
+  display: grid;
+  gap: var(--mp-s2);
+  min-width: 0;
+}
+
 .mori-preview .mp-growth-row {
   padding: var(--mp-s4) 0;
   border-top: 1px solid var(--mp-line);
@@ -1014,7 +1058,6 @@
   min-width: 0;
 }
 
-.mori-preview .mp-talent-grid .mp-effect-block,
 .mori-preview .mp-inventory-talents .mp-growth-row {
   border-top: 0;
   padding: 0;
@@ -1509,13 +1552,14 @@
   }
   .mori-preview .mp-mobile-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr)) 46px;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     z-index: 30;
-    background: var(--mp-surface);
+    background: var(--mp-header-bg);
+    backdrop-filter: blur(10px);
     border-top: 1px solid var(--mp-border);
     padding: 0 2px env(safe-area-inset-bottom);
   }

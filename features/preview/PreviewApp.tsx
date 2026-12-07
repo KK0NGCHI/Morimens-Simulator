@@ -16,6 +16,7 @@ import { DeckPreview } from './DeckPreview.tsx';
 import { CodexPreview, CodexCollection, InventoryPreview } from './CharacterPreview.tsx';
 import type { GrowthEdit } from './CharacterPreview.tsx';
 import { CovenantPreview } from './CovenantPreview.tsx';
+import { TermTooltipLayer } from './shared.tsx';
 import { AutoSaveController } from './AutoSaveController.ts';
 import { parsePreviewRoute, previewHash } from './navigation.ts';
 import type { Page, PreviewRoute, CollectionKind } from './navigation.ts';
@@ -48,6 +49,7 @@ interface State {
     codexItemId?:string;
     simMode:SimMode;
     simActorId?:string;
+    theme:'light'|'dark';
 }
 const pages: [
     Page,
@@ -57,7 +59,8 @@ export default class PreviewApp extends React.Component<{
     loadModel?: () => Promise<PreviewModel>;
     operational?:boolean;
 }, State> {
-    state: State = { model: null, snapshot: null, page: 'deck', actorId: 'c1', deckId: 1, target: { deckId: 1, kind: 'character', index: 0, slot: 0 }, deckQuery: '', levels: {}, presetId: 'preview-preset-1', partIndex: 1, guidePart: 1, guideLevel: 12, presetQuery: '', presetSetFilter:'all', message: '', error: false, loadingError: '', inventoryKind:'character', codexDetail:false, codexQuery:'',deckRealm:'all',codexRealm:'all',codexKind:'character',simMode:'owned' };
+    state: State = { model: null, snapshot: null, page: 'deck', actorId: 'c1', deckId: 1, target: { deckId: 1, kind: 'character', index: 0, slot: 0 }, deckQuery: '', levels: {}, presetId: 'preview-preset-1', partIndex: 1, guidePart: 1, guideLevel: 12, presetQuery: '', presetSetFilter:'all', message: '', error: false, loadingError: '', inventoryKind:'character', codexDetail:false, codexQuery:'',deckRealm:'all',codexRealm:'all',codexKind:'character',simMode:'owned',theme:typeof window!=='undefined'&&window.localStorage?.getItem('morimens-theme')==='dark'?'dark':'light' };
+    private toggleTheme = () => { this.setState(s => { const next = s.theme === 'dark' ? 'light' : 'dark'; try { window.localStorage.setItem('morimens-theme', next); } catch {} return { theme: next }; }); };
     private unsubscribe?: () => void;
     private mounted = false;
     private autosave?: AutoSaveController;
@@ -141,9 +144,9 @@ export default class PreviewApp extends React.Component<{
         const noteDraft = this.autosave?.value(noteKey);
         const note = noteDraft !== undefined ? String(noteDraft) : data.notes[id] || '';
         const busy = snapshot.status === 'saving';
-        return <div className="mori-preview">
+        return <div className="mori-preview" data-theme={this.state.theme}>
         <a className="mp-skip-link" href="#mp-main">본문으로 건너뛰기</a>
-        <header className="mp-header"><nav aria-label="메인 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav></header>
+        <header className="mp-header"><nav aria-label="메인 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav><button type="button" className="mp-theme-toggle" aria-label={this.state.theme==='dark'?'라이트 모드로 전환':'다크 모드로 전환'} onClick={this.toggleTheme}>{this.state.theme==='dark'?'☀ 라이트':'☾ 다크'}</button></header>
         <main className="mp-page" id="mp-main" tabIndex={-1}>
           {message && <p role="status" className={'mp-feedback ' + (error ? 'mp-warning mp-error' : '')}>
             {message} {error&&<button onClick={()=>void this.autosave?.flushAll()}>다시 저장</button>} {error&&this.autosave?.dirty&&<button onClick={this.exportPending}>입력값 내보내기</button>}
@@ -160,7 +163,8 @@ export default class PreviewApp extends React.Component<{
           {page === 'covenant' && <CovenantPreview model={model} data={data} presetId={selected?.id || ''} preset={p} onPreset={this.preset} onEdit={v=>{if(data.bonds[v.id]&&v.status!=='owned'&&!window.confirm('보유 상태를 변경하면 기존 결속이 해제됩니다. 계속할까요?'))return;this.stage(pk,v as unknown as Json,{type:'update-preset',preset:v,confirmed:true});}} onSave={()=>{}} onDiscard={() => this.discard(pk)} command={this.command} partIndex={partIndex} onPart={v => this.setState({ partIndex: v, guidePart: v })} guidePart={guidePart} onGuidePart={v => this.setState({ guidePart: v })} guideLevel={guideLevel} onGuideLevel={v => this.setState({ guideLevel: v })} query={presetQuery} onQuery={v => this.setState({ presetQuery: v })} setFilter={this.state.presetSetFilter} onSetFilter={v=>this.setState({presetSetFilter:v})} dirty={!!pd} busy={busy}/>}
           {this.props.operational&&<details className="mp-settings"><summary>백업 설정</summary><StoragePanel model={model} snapshot={snapshot} flush={()=>this.autosave?.flushAll()??Promise.resolve()}/></details>}
         </main>
-        <nav className="mp-mobile-nav" aria-label="모바일 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}</nav>
+        <nav className="mp-mobile-nav" aria-label="모바일 메뉴">{pages.map(([key,label])=><button key={key} aria-current={page===key?'page':undefined} className={page===key?'is-current':''} onClick={()=>this.navigate(key)}>{label}</button>)}<button type="button" className="mp-mobile-theme" aria-label={this.state.theme==='dark'?'라이트 모드로 전환':'다크 모드로 전환'} onClick={this.toggleTheme}>{this.state.theme==='dark'?'☀':'☾'}</button></nav>
+        <TermTooltipLayer />
       </div>;
     }
 }
