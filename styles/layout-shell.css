@@ -1,0 +1,240 @@
+/* Unified editorial layout — pixel-exact X/Y alignment, zero hover background spam */
+
+/* Top navigation bar */
+.mori-preview .mp-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--mp-s4);
+  background: var(--mp-header-bg);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.mori-preview .mp-header nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 144px));
+  width: min(100%, 720px);
+}
+
+.mori-preview .mp-header .mp-theme-toggle {
+  position: absolute;
+  right: var(--mp-s4);
+}
+
+.mori-preview .mp-header nav button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  min-height: 46px;
+  padding: 0 var(--mp-s2);
+  background: transparent;
+  color: var(--mp-muted);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: var(--mp-lh-tight);
+  white-space: nowrap;
+}
+
+.mori-preview .mp-header nav button:hover:not(.is-current) {
+  color: var(--mp-ink);
+  border-bottom-color: var(--mp-border);
+}
+
+.mori-preview .mp-header nav button.is-current {
+  color: var(--mp-primary);
+  border-bottom-color: var(--mp-primary);
+}
+
+.mori-preview .mp-mobile-nav {
+  display: none;
+}
+
+/* Page container & heading */
+.mori-preview .mp-page {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: var(--mp-s4) var(--mp-s5) var(--mp-s6);
+  min-width: 0;
+}
+
+.mori-preview.mp-loading {
+  display: grid;
+  place-items: center;
+  padding: var(--mp-s6);
+}
+
+.mori-preview.mp-loading .mp-panel {
+  width: min(480px, 100%);
+  padding: var(--mp-s6);
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-eyebrow {
+  color: var(--mp-muted);
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  line-height: var(--mp-lh-tight);
+  font-weight: 750;
+}
+
+.mori-preview .mp-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--mp-s4);
+  margin: 0 0 var(--mp-s4);
+  padding-bottom: var(--mp-s3);
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.mori-preview .mp-heading-action {
+  flex-shrink: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.mori-preview .mp-back-collection {
+  margin-bottom: var(--mp-s2);
+  padding-left: 0;
+}
+
+.mori-preview .is-selected {
+  background: var(--mp-selected) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent) !important;
+}
+
+.mori-preview .mp-mobile-link {
+  display: none;
+}
+
+/* Overflow menu (···) */
+.mori-preview .mp-more {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 30px;
+}
+
+.mori-preview .mp-more > summary,
+.mori-preview .mp-more[open] > summary {
+  width: 32px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+  background: var(--mp-surface);
+  display: grid;
+  place-items: center;
+}
+
+.mori-preview .mp-more > summary::before,
+.mori-preview .mp-more[open] > summary::before {
+  content: none;
+  display: none;
+}
+
+.mori-preview .mp-more > summary > span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.mori-preview .mp-more > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  width: 156px;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+  box-shadow: var(--mp-shadow);
+  padding: var(--mp-s1);
+  z-index: 12;
+  display: grid;
+  gap: 2px;
+}
+
+.mori-preview .mp-more > div button,
+.mori-preview .mp-more > div .mp-file-btn {
+  border: 0;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+/* Underline category & realm tabs */
+.mori-preview .mp-realm-tabs,
+.mori-preview .mp-collection-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-s1);
+  border-bottom: 1px solid var(--mp-line);
+  margin-bottom: var(--mp-s3);
+}
+
+.mori-preview .mp-realm-tabs button,
+.mori-preview .mp-collection-tabs button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+  line-height: var(--mp-lh-tight);
+  color: var(--mp-muted);
+  white-space: nowrap;
+}
+
+.mori-preview .mp-realm-tabs button:hover:not([aria-pressed=true]),
+.mori-preview .mp-collection-tabs button:hover:not([aria-pressed=true]) {
+  color: var(--mp-ink);
+  border-bottom-color: var(--mp-border);
+}
+
+.mori-preview .mp-realm-tabs button[aria-pressed=true],
+.mori-preview .mp-collection-tabs button[aria-pressed=true] {
+  border-bottom-color: var(--mp-accent);
+  color: var(--mp-accent);
+  font-weight: 750;
+}
+
+.mori-preview .mp-filter-bar,
+.mori-preview .mp-collection-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-s2);
+  margin-bottom: var(--mp-s4);
+}
+
+.mori-preview .mp-filter-bar input:not([type=checkbox]),
+.mori-preview .mp-collection-search input:not([type=checkbox]) {
+  flex: 1 1 200px;
+  max-width: 340px;
+}
+
+.mori-preview .mp-filter-bar select,
+.mori-preview .mp-collection-search select {
+  flex: 0 1 auto;
+  min-width: 112px;
+}
+
+.mori-preview .mp-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: var(--mp-lh-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+

@@ -14,7 +14,7 @@ for(const row of game.sourceIndex.awakeners){const core=coreBySource.get(row.id)
 for(const row of game.core.filter(i=>!i.sourceId))catalog.set('core:'+row.id,{key:'core:'+row.id,english:game.englishNames[row.id]||row.name,kind:row.kind,ownerEnglish:'',existingKorean:row.name,preserveEnglish:false});
 const values=[...catalog.values()].sort((a,b)=>a.key.localeCompare(b.key));const dir='public/planner/data';fs.mkdirSync(dir,{recursive:true});fs.mkdirSync('lib',{recursive:true});
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-function writeVersioned(prefix,value){const body=JSON.stringify(value),sha256=hash(body),url=prefix+'.'+sha256.slice(0,16)+'.json';fs.writeFileSync(dir+'/'+url,body);return {url,sha256};}
+function writeVersioned(prefix,value){const body=JSON.stringify(value),sha256=hash(body),url=prefix+'.'+sha256.slice(0,16)+'.json';const stalePattern=new RegExp('^'+prefix+'\\.[0-9a-f]{16}\\.json$');for(const file of fs.readdirSync(dir))if(stalePattern.test(file)&&file!==url)fs.unlinkSync(dir+'/'+file);fs.writeFileSync(dir+'/'+url,body);return {url,sha256};}
 const manifest={schemaVersion:1,version:hash(JSON.stringify({game,translations})),game:writeVersioned('game',game),translations:writeVersioned('translations',translations),catalog:writeVersioned('names',values)};
 fs.writeFileSync(dir+'/manifest.json',JSON.stringify(manifest,null,2));fs.writeFileSync('lib/name-catalog.json',JSON.stringify(values));
 console.log(JSON.stringify({version:manifest.version,items:game.core.length,records:Object.keys(game.records).length,names:values.length}));

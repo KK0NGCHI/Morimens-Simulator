@@ -1,0 +1,676 @@
+/* ==========================================================================
+   4. Covenant Workbench
+   ========================================================================== */
+.mori-preview .mp-covenant-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 316px;
+  gap: var(--mp-s4);
+  align-items: start;
+}
+
+.mori-preview .mp-preset-list {
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-preset-status-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--mp-line);
+}
+
+.mori-preview .mp-preset-status-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  min-height: 32px;
+  padding: 4px 2px;
+  font-size: 12px;
+  line-height: var(--mp-lh-tight);
+  color: var(--mp-muted);
+}
+
+.mori-preview .mp-preset-status-tabs button[aria-pressed=true] {
+  border-bottom-color: var(--mp-accent);
+  color: var(--mp-accent);
+  font-weight: 750;
+}
+
+.mori-preview .mp-preset-rows {
+  display: grid;
+  gap: var(--mp-s1);
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.mori-preview .mp-preset-row {
+  display: flex;
+  gap: var(--mp-s2);
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+  padding: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.mori-preview .mp-preset-row:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--mp-line);
+  color: inherit;
+}
+
+.mori-preview .mp-preset-row > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mori-preview .mp-preset-row b {
+  font-size: 13px;
+  line-height: var(--mp-lh-tight);
+}
+
+.mori-preview .mp-preset-mobile {
+  display: none;
+}
+
+.mori-preview .mp-preset-editor {
+  display: grid;
+  gap: var(--mp-s4);
+}
+
+.mori-preview .mp-preset-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-preset-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mp-s3);
+  padding-top: var(--mp-s2);
+}
+
+.mori-preview .mp-part-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-part-slot {
+  padding: var(--mp-s2) var(--mp-s1);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--mp-s1);
+  min-width: 0;
+  border: 1px solid var(--mp-line);
+  background: var(--mp-surface);
+}
+
+.mori-preview .mp-part-slot b {
+  font-size: 11px;
+  line-height: var(--mp-lh-tight);
+}
+
+.mori-preview .mp-part-slot small {
+  font-size: 11px;
+  line-height: var(--mp-lh-tight);
+  white-space: nowrap;
+}
+
+.mori-preview .mp-part-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-sm);
+  background: var(--mp-tint);
+  font-family: Georgia, serif;
+  font-size: 13px;
+  color: var(--mp-primary);
+  font-weight: 700;
+}
+
+.mori-preview .mp-part-slot.is-selected .mp-part-icon {
+  background: var(--mp-accent);
+  border-color: var(--mp-accent);
+  color: #fff;
+}
+
+.mori-preview .mp-main-option {
+  border-top: 1px solid var(--mp-line);
+  border-bottom: 1px solid var(--mp-line);
+  padding: var(--mp-s3) 0;
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-main-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--mp-s4);
+  align-items: end;
+}
+
+.mori-preview .mp-large-value {
+  font-size: 17px;
+}
+
+.mori-preview .mp-sub-row {
+  padding: var(--mp-s3) 0;
+  border-bottom: 1px solid var(--mp-line);
+  display: grid;
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-sub-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.mori-preview .mp-option-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-option-field > small {
+  grid-column: 1 / -1;
+}
+
+.mori-preview .mp-guide-details {
+  border-top: 1px solid var(--mp-line);
+  padding-top: var(--mp-s2);
+}
+
+.mori-preview .mp-guide-controls {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--mp-s3);
+  align-items: end;
+  margin: var(--mp-s2) 0;
+}
+
+.mori-preview .mp-covenant-summary {
+  position: sticky;
+  top: 62px;
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-summary-heading {
+  font-size: 14px;
+  line-height: var(--mp-lh-tight);
+  font-weight: 750;
+  color: var(--mp-primary);
+}
+
+.mori-preview .mp-bond-mini {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-s2);
+  border: 1px solid var(--mp-line);
+  padding: var(--mp-s2);
+  border-radius: var(--mp-radius);
+}
+
+.mori-preview .mp-set-effects {
+  border-top: 1px solid var(--mp-line);
+  padding-top: var(--mp-s3);
+  display: grid;
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-total-detail-row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--mp-line);
+  font-size: 12px;
+  line-height: var(--mp-lh-tight);
+}
+
+.mori-preview .mp-total-detail-row dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--mp-s2);
+  margin: 4px 0 0;
+}
+
+.mori-preview .mp-total-detail-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--mp-primary);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   5. Dialogs & Footer Settings
+   ========================================================================== */
+.mori-preview .mp-item-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(540px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+  padding: var(--mp-s4);
+  background: var(--mp-surface);
+  color: var(--mp-ink);
+  box-shadow: var(--mp-shadow);
+}
+
+.mori-preview .mp-item-dialog::backdrop {
+  background: rgba(36, 49, 62, 0.45);
+}
+
+.mori-preview .mp-item-dialog .mp-row {
+  margin-bottom: var(--mp-s3);
+}
+
+.mori-preview .mp-item-dialog-profile {
+  display: flex;
+  gap: var(--mp-s4);
+  align-items: center;
+  margin-bottom: var(--mp-s3);
+}
+
+.mori-preview .mp-dialog-owned {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--mp-s2) 0;
+}
+
+.mori-preview .mp-bulk-wheel-dialog {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.mori-preview .mp-bulk-wheel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--mp-s2);
+  max-height: 48vh;
+  overflow: auto;
+  padding: var(--mp-s2) 0;
+  border-top: 1px solid var(--mp-line);
+  border-bottom: 1px solid var(--mp-line);
+  margin: var(--mp-s2) 0 var(--mp-s3);
+}
+
+.mori-preview .mp-bulk-wheel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-s2);
+  padding: 6px 8px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius-sm);
+  background: var(--mp-surface);
+  cursor: pointer;
+}
+
+.mori-preview .mp-bulk-wheel-row span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mori-preview .mp-bulk-wheel-row b {
+  font-size: 12px;
+  line-height: var(--mp-lh-tight);
+}
+
+/* Storage & Footer */
+.mori-preview .mp-settings {
+  margin-top: var(--mp-s6);
+  border-top: 1px solid var(--mp-border);
+  padding-top: var(--mp-s3);
+}
+
+.mori-preview .mp-settings > summary {
+  color: var(--mp-muted);
+  font-size: 13px;
+}
+
+.mori-preview .mp-storage-panel {
+  margin: var(--mp-s3) 0;
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-storage-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mp-s1);
+}
+
+.mori-preview .mp-migration-box {
+  border: 1px solid var(--mp-border);
+  padding: var(--mp-s3);
+  display: grid;
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-recovery-list {
+  border-top: 1px solid var(--mp-line);
+  padding-top: var(--mp-s3);
+  display: grid;
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-recovery-row {
+  padding: var(--mp-s2);
+  border: 1px solid var(--mp-line);
+}
+
+
+/* ==========================================================================
+   6. Responsive Breakpoints (1120 / 1000 / 767 / 360)
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .mori-preview .mp-covenant-layout {
+    grid-template-columns: 204px minmax(0, 1fr);
+  }
+  .mori-preview .mp-covenant-summary {
+    position: static;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1000px) {
+  .mori-preview .mp-deck-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .mp-candidates {
+    max-height: none;
+  }
+  .mori-preview .mp-mobile-link {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 650;
+    padding: 4px 0;
+    margin-bottom: var(--mp-s2);
+  }
+  .mori-preview .mp-talent-grid,
+  .mori-preview .mp-inventory-talents {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mp-s3);
+  }
+}
+
+@media (max-width: 767px) {
+  .mori-preview .mp-header {
+    display: none;
+  }
+  .mori-preview .mp-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) 46px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--mp-header-bg);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--mp-border);
+    padding: 0 2px env(safe-area-inset-bottom);
+  }
+  .mori-preview .mp-mobile-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 0;
+    border-top: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--mp-muted);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: var(--mp-lh-compact);
+    padding: 7px 2px;
+    min-height: 52px;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .mori-preview .mp-mobile-nav button.is-current {
+    border-top-color: var(--mp-primary);
+    background: var(--mp-tint);
+    color: var(--mp-primary);
+    font-weight: 750;
+  }
+  .mori-preview .mp-page {
+    padding: var(--mp-s3) var(--mp-s3) 80px;
+  }
+  .mori-preview .mp-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mp-s2);
+  }
+  .mori-preview .mp-members {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mp-s3) 0;
+  }
+  .mori-preview .mp-member:nth-child(odd) {
+    border-left: 0;
+  }
+  .mori-preview .mp-collection-grid,
+  .mori-preview .mp-collection-grid.mp-tiles-wheel,
+  .mori-preview .mp-candidates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mp-s3) var(--mp-s2);
+  }
+  .mori-preview .mp-codex-layout,
+  .mori-preview .mp-covenant-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .mp-codex-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: var(--mp-s2);
+  }
+  .mori-preview .mp-codex-nav h3 {
+    display: none;
+  }
+  .mori-preview .mp-profile {
+    gap: var(--mp-s3);
+    align-items: flex-start;
+  }
+  .mori-preview .mp-profile > .mp-thumb {
+    width: 78px !important;
+    height: 78px !important;
+  }
+  .mori-preview .mp-skill-grid,
+  .mori-preview .mp-growth-grid,
+  .mori-preview .mp-basic-growth,
+  .mori-preview .mp-main-fields,
+  .mori-preview .mp-option-field,
+  .mori-preview .mp-preset-fields,
+  .mori-preview .mp-guide-controls,
+  .mori-preview .mp-bulk-wheel-list,
+  .mori-preview .mp-covenant-codex-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .mp-preset-rows {
+    display: none;
+  }
+  .mori-preview .mp-preset-mobile {
+    display: block;
+  }
+  .mori-preview .mp-part-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .mori-preview .mp-page {
+    padding: var(--mp-s2) var(--mp-s2) 80px;
+  }
+  .mori-preview .mp-mobile-nav button {
+    font-size: 10px;
+    padding: 6px 1px;
+  }
+}
+
+/* Unified modal dialog framing (Codex & Inventory detail popups) */
+.mori-preview .mp-codex-dialog,
+.mori-preview .mp-large-dialog {
+  padding: 0;
+  overflow: hidden;
+  max-height: 88vh;
+}
+
+.mori-preview .mp-codex-dialog[open],
+.mori-preview .mp-large-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mori-preview .mp-codex-dialog {
+  width: min(620px, calc(100vw - 24px));
+}
+
+.mori-preview .mp-large-dialog {
+  width: min(980px, calc(100vw - 24px));
+}
+
+.mori-preview .mp-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-s3);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--mp-line);
+  background: var(--mp-surface);
+  flex-shrink: 0;
+}
+
+.mori-preview .mp-dialog-header h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.mori-preview .mp-dialog-close {
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.mori-preview .mp-dialog-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.mori-preview .mp-large-dialog .mp-codex-layout {
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--mp-s4);
+}
+
+.mori-preview .mp-large-dialog .mp-codex-nav {
+  position: sticky;
+  top: 0;
+}
+
+/* Covenant per-part bond strip */
+.mori-preview .mp-bond-parts-bar {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
+}
+
+.mori-preview .mp-bond-parts-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-primary);
+}
+
+.mori-preview .mp-bond-parts-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mori-preview .mp-bond-part-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+  background: var(--mp-surface);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mori-preview .mp-bond-part-check:has(input:checked) {
+  border-color: var(--mp-accent);
+  background: var(--mp-selected);
+  color: var(--mp-accent);
+}
+
+@media (max-width: 700px) {
+  .mori-preview .mp-large-dialog .mp-codex-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .mp-large-dialog .mp-codex-nav {
+    position: static;
+  }
+  .mori-preview .mp-bond-parts-row,
+  .mori-preview .sim-bond-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* D-Zone per-member covenant selector & in-game code import dialog */
+.mori-preview .mp-deck-covenant {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 30px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.mori-preview .mp-code-feedback {
+  margin-top: var(--mp-s2);
+  word-break: break-all;
+}
+
+.mori-preview .mp-ingame-import {
+  display: grid;
+  gap: var(--mp-s3);
+}
+
+.mori-preview .mp-import-preview {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
+}
+
+.mori-preview .mp-import-row {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+
