@@ -146,7 +146,7 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
           </details>
           </div>
         </div>
-        {codeMessage && <p role="status" className="mp-feedback mp-code-feedback">{codeMessage}</p>}
+        {codeMessage && <p role="status" className="mp-feedback mp-code-feedback"><span>{codeMessage}</span><button type="button" className="mp-plain" aria-label="알림 닫기" onClick={() => onCodeMessage('')}>×</button></p>}
         <div className="mp-deck-meta-bar">
           {realmEntries.length > 0 ? realmEntries.map(([r, c]) => <span key={r} className={`mp-realm-badge is-${r}`}>{REALMS[r] || r} {c}</span>) : <small>편성된 각성체 없음</small>}
           {realmEntries.length === 1 && currentSummary.filled === 4 && <span className="mp-tag">순수 계역</span>}

@@ -30,8 +30,8 @@
 }
 
 .mori-preview .sim-mode-switch button[aria-pressed=true] {
-  background: var(--mp-primary);
-  color: #ffffff;
+  background: var(--mp-primary-btn);
+  color: var(--mp-primary-btn-ink);
 }
 
 /* 3-column workbench: editor is strictly wider than both side columns */

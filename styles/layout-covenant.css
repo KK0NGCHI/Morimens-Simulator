@@ -412,7 +412,7 @@
   }
   .mori-preview .mp-mobile-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) 46px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 46px;
     position: fixed;
     bottom: 0;
     left: 0;

@@ -57,7 +57,7 @@ function exportSession(raw:string){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-type Props={model:PreviewModel;data:PlannerV4;mode:SimMode;actorId?:string;onNavigate:(mode:SimMode,id?:string)=>void;operational:boolean};
+type Props={model:PreviewModel;data:PlannerV4;mode:SimMode;actorId?:string;onNavigate:(mode:SimMode,id?:string)=>void;onEditOwned?:(id:string)=>void;operational:boolean};
 export class SimulatorPage extends React.Component<Props,{session:Session;error:string;notice:string;query:string;realm:string;partTab:number;wheelPicker:number|null;wheelQuery:string;wheelFilter:string}>{
  private key=this.props.operational?'morimens.sim.v1':'morimens.preview.sim.v1';
  private initial=readSession(this.key);
@@ -194,7 +194,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
    if(d.type!=='leveled')return null;
    const id=r.id,field=r.kind==='talent'?'talents':'skills',value=input.progression[field][id]?.value;
    return <div key={id} className="sim-growth-cell">
-    {mode==='owned'?<p className="sim-readonly-line"><span>{model.effectName(r)}</span><b>{value??'입력 필요'}</b></p>:<StepSlider label={model.effectName(r)} min={d.min} max={d.max} value={value??d.min} locked={d.lockedLevel!==undefined} onChange={n=>{if(n===null||d.lockedLevel!==undefined)return;const progression=structuredClone(input.progression);progression[field][id]={state:'recorded',value:n};edit({progression});}} compact/>}
+    {mode==='owned'?<p className="sim-readonly-line"><span>{model.effectName(r)}</span>{value!==undefined?<b>{value}</b>:this.props.onEditOwned?<button type="button" className="mp-plain" onClick={()=>this.props.onEditOwned!(input.actorId)}>입력 필요 ↗</button>:<b>입력 필요</b>}</p>:<StepSlider label={model.effectName(r)} min={d.min} max={d.max} value={value??d.min} locked={d.lockedLevel!==undefined} onChange={n=>{if(n===null||d.lockedLevel!==undefined)return;const progression=structuredClone(input.progression);progression[field][id]={state:'recorded',value:n};edit({progression});}} compact/>}
     {r.family==='soulforge_aptitude'&&<label className="sim-soul-check"><input type="checkbox" checked={input.environment==='astral-reign'} onChange={e=>toggleSoul(e.target.checked)}/> 영혼 단련 적용</label>}
    </div>;
   };
@@ -250,7 +250,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        <div className="sim-level-row">
         <label className="mp-field">
          <span>레벨 (1~90)</span>
-         {mode==='virtual'?<input aria-label="가상 레벨" type="number" min={1} max={90} value={input.progression.level??1} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=90)edit({progression:{...input.progression,level:n}});}}/>:<strong className="mp-value sim-readonly-val">{input.progression.level??'입력 필요'}</strong>}
+         {mode==='virtual'?<input aria-label="가상 레벨" type="number" min={1} max={90} value={input.progression.level??1} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=90)edit({progression:{...input.progression,level:n}});}}/>:this.props.onEditOwned&&input.progression.level===null?<button type="button" className="mp-plain" onClick={()=>this.props.onEditOwned!(input.actorId)}>입력 필요 ↗</button>:<strong className="mp-value sim-readonly-val">{input.progression.level??'입력 필요'}</strong>}
         </label>
         <StepSlider label="계령" min={0} max={15} value={input.exalt} locked={mode==='owned'} compact onChange={n=>n!==null&&edit({exalt:n})}/>
        </div>
@@ -326,7 +326,7 @@ export class SimulatorPage extends React.Component<Props,{session:Session;error:
        {mode==='virtual'&&input.preset&&(()=>{const pi=this.state.partTab,p=input.preset.parts[pi];return <details className="sim-detail-box"><summary>가상 파츠 편집</summary><div className="sim-part-tabs" role="group" aria-label="가상 파츠 선택">{input.preset.parts.map((pt,idx)=><button key={pt.slot} type="button" aria-pressed={pi===idx} onClick={()=>this.setState({partTab:idx})}><b>{ROMAN[idx]}</b><small>{pt.mainStat.statId?`+${pt.upgradeLevel??12}`:'—'}</small></button>)}</div><div className="sim-part-editor"><div className="sim-part-main"><label className="mp-field"><span>{ROMAN[pi]}번 주 옵션</span><select value={p.mainStat.statId} onChange={e=>modifyPreset(x=>{x.parts[pi].mainStat.statId=e.target.value as StatId|'';})}><option value="">없음</option>{catalog.slotPools[p.slot-1].map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label><StepSlider label="강화" min={0} max={12} value={p.upgradeLevel??12} onChange={n=>modifyPreset(x=>{x.parts[pi].upgradeLevel=n;})} compact/></div>{p.subStats.map((s,j)=><div key={j} className="sim-sub-edit"><label className="mp-field"><span>부 옵션 {j+1}</span><select value={s.statId} onChange={e=>modifyPreset(x=>{const z=x.parts[pi].subStats[j];z.statId=e.target.value as StatId|'';z.rank=z.statId?z.rank??1:null;})}><option value="">없음</option>{STAT_IDS.map(id=><option key={id} value={id}>{STAT_NAMES[id]}</option>)}</select></label>{s.statId&&<StepSlider label="단계" min={1} max={8} value={s.rank??1} onChange={n=>modifyPreset(x=>{x.parts[pi].subStats[j].rank=n;})} compact/>}</div>)}</div></details>;})()}
       </div>
 
-      {mode==='virtual'&&data.inventory[input.actorId]?.owned&&<div className="sim-footer-actions"><button className="mp-plain" onClick={()=>{const p=ownedInput({...session.owned,actorId:input.actorId},data,catalog);if(p&&confirm('현재 가상 세팅을 보유 기록 세팅으로 덮어쓸까요?'))update({...session,virtual:virtualInput(p.actorId,catalog,p)});}}>보유 세팅 불러오기</button></div>}
+      {mode==='virtual'&&<div className="sim-footer-actions">{data.inventory[input.actorId]?.owned&&<button className="mp-plain" onClick={()=>{const p=ownedInput({...session.owned,actorId:input.actorId},data,catalog);if(p&&confirm('현재 가상 세팅을 보유 기록 세팅으로 덮어쓸까요?'))update({...session,virtual:virtualInput(p.actorId,catalog,p)});}}>보유 세팅 불러오기</button>}<button className="mp-plain" onClick={()=>{if(confirm('현재 가상 세팅을 기본값으로 초기화할까요?'))update({...session,virtual:virtualInput(input.actorId,catalog)});}}>가상 세팅 초기화</button></div>}
      </>}
     </section>
 

@@ -15,6 +15,9 @@ body {
   margin: 0;
   background: #faf9f7;
 }
+html:has(.mori-preview[data-theme="dark"]) body {
+  background: #0f141d;
+}
 
 .mori-preview {
   min-height: 100vh;
@@ -199,16 +202,16 @@ body {
 
 /* Restrained button hierarchy */
 .mori-preview .mp-primary {
-  background: var(--mp-primary);
-  border-color: var(--mp-primary);
-  color: #ffffff;
+  background: var(--mp-primary-btn);
+  border-color: var(--mp-primary-btn);
+  color: var(--mp-primary-btn-ink);
   font-weight: 700;
 }
 
 .mori-preview .mp-primary:hover:not(:disabled) {
-  background: var(--mp-hover);
-  border-color: var(--mp-hover);
-  color: #ffffff;
+  background: var(--mp-primary-btn-hover);
+  border-color: var(--mp-primary-btn-hover);
+  color: var(--mp-primary-btn-ink);
 }
 
 .mori-preview .mp-plain {
@@ -340,8 +343,8 @@ body {
 
 .mori-preview .mp-warning {
   border-left: 3px solid var(--mp-gold);
-  background: #fbf6ec;
-  color: #6b4b1c;
+  background: var(--mp-warn-bg);
+  color: var(--mp-warn-ink);
   padding: var(--mp-s2) var(--mp-s3);
   border-radius: var(--mp-radius-sm);
   font-size: 13px;
@@ -351,18 +354,22 @@ body {
 .mori-preview .mp-error {
   border-left-color: var(--mp-danger);
   color: var(--mp-danger);
-  background: #fdf2f3;
+  background: var(--mp-err-bg);
 }
 
 .mori-preview .mp-feedback {
   border-left: 3px solid var(--mp-primary);
   padding: var(--mp-s2) var(--mp-s3);
   border-radius: var(--mp-radius-sm);
-  background: #eef2f6;
+  background: var(--mp-fb-bg);
   color: var(--mp-primary);
   margin: 0 0 var(--mp-s3);
   font-size: 13px;
   line-height: var(--mp-lh-body);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mp-s2);
 }
 
 .mori-preview .mp-thumb {
@@ -627,10 +634,10 @@ body {
   color: var(--mp-ink);
   white-space: nowrap;
 }
-.mori-preview .mp-realm-badge.is-chaos { border-color: #d6c3a3; color: var(--mp-realm-chaos); }
-.mori-preview .mp-realm-badge.is-aequor { border-color: #b4cbd6; color: var(--mp-realm-aequor); }
-.mori-preview .mp-realm-badge.is-caro { border-color: #d9b4bc; color: var(--mp-realm-caro); }
-.mori-preview .mp-realm-badge.is-ultra { border-color: #cabbd6; color: var(--mp-realm-ultra); }
+.mori-preview .mp-realm-badge.is-chaos { border-color: var(--mp-realm-chaos-bd); color: var(--mp-realm-chaos); }
+.mori-preview .mp-realm-badge.is-aequor { border-color: var(--mp-realm-aequor-bd); color: var(--mp-realm-aequor); }
+.mori-preview .mp-realm-badge.is-caro { border-color: var(--mp-realm-caro-bd); color: var(--mp-realm-caro); }
+.mori-preview .mp-realm-badge.is-ultra { border-color: var(--mp-realm-ultra-bd); color: var(--mp-realm-ultra); }
 
 @media (max-width: 700px) {
   .mori-preview h1 { font-size: 20px; }

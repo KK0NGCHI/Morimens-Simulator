@@ -191,6 +191,8 @@ class BulkWheelDialog extends React.Component<{ model: PreviewModel; data: Plann
 
 type InventoryProps = {
   startDetail?: boolean;
+  startItemId?: string;
+  startCodexMode?: boolean;
   kind: CollectionKind;
   onKind: (kind: CollectionKind) => void;
   onBack: () => void;
@@ -206,19 +208,30 @@ type InventoryProps = {
   onDiscard: () => void;
   onCodex: () => void;
   onSimulator?: () => void;
+  noteFor?: (id: string) => string;
+  onNoteFor?: (id: string, v: string) => void;
   command: (c: Command) => Promise<boolean>;
   busy: boolean;
   dirty: boolean;
 };
 
-export class InventoryPreview extends React.Component<InventoryProps, { query: string; realm: string; rarity: string; wheelStat: string; onlyOwned: boolean; detailId: string | null; bulkWheelOpen: boolean }> {
-  state = { query: '', realm: 'all', rarity: 'all', wheelStat: 'all', onlyOwned: false, detailId: null as string | null, bulkWheelOpen: false };
+export class InventoryPreview extends React.Component<InventoryProps, { query: string; realm: string; rarity: string; wheelStat: string; onlyOwned: boolean; codexView: boolean; detailId: string | null; bulkWheelOpen: boolean; previewLevels: Record<string, number>; detailTab: 'edit' | 'codex' }> {
+  state = { query: '', realm: 'all', rarity: 'all', wheelStat: 'all', onlyOwned: false, codexView: false, detailId: this.props.startItemId ?? null as string | null, bulkWheelOpen: false, previewLevels: {} as Record<string, number>, detailTab: (this.props.startCodexMode ? 'codex' : 'edit') as 'edit' | 'codex' };
+  componentDidUpdate(prev: InventoryProps) {
+    if (prev.startItemId !== this.props.startItemId && this.props.startItemId) this.setState({ detailId: this.props.startItemId });
+    if (prev.id !== this.props.id || prev.startCodexMode !== this.props.startCodexMode) {
+      this.setState({ detailTab: this.props.startCodexMode ? 'codex' : 'edit', previewLevels: {} });
+    }
+  }
   render() {
-    const { model, data, id, onActor, edit, onEdit, onCodex, onSimulator, command, busy } = this.props;
-    const rows = actorEffects(model.catalog, id), talents = ordered(rows.filter(r => r.kind === 'talent'), FAMILIES, 'family'), skills = ordered(rows.filter(r => r.kind === 'skill'), SKILL_ORDER, 'slot'), owned = data.inventory[id]?.owned;
-    const { query, realm, rarity, wheelStat, onlyOwned, bulkWheelOpen } = this.state;
+    const { model, data, id, onActor, edit, onEdit, onSimulator, command, busy, noteFor, onNoteFor } = this.props;
+    const rows = actorEffects(model.catalog, id), talents = ordered(rows.filter(r => r.kind === 'talent'), FAMILIES, 'family'), skills = ordered(rows.filter(r => r.kind === 'skill'), SKILL_ORDER, 'slot'), enlightens = ordered(rows.filter(r => r.kind === 'enlighten' && r.slot !== 'OverExalt'), ['E1', 'E2', 'E3', 'AbsoluteAxiom'], 'slot'), owned = data.inventory[id]?.owned;
+    const { query, realm, rarity, wheelStat, onlyOwned, codexView, bulkWheelOpen, previewLevels, detailTab } = this.state;
     const { kind, onKind, onBack } = this.props;
     const listOnly = !this.props.startDetail;
+    const effectiveTab: 'edit' | 'codex' = owned ? detailTab : 'codex';
+    const previewRef = (r: EffectNode) => { const d = describeGrowth(r, model.catalog); if (d.type !== 'dependent-effect' || d.sourceIds.length !== 1) return undefined; const src = model.catalog.records[d.sourceIds[0]]; return previewLevels[d.sourceIds[0]] ?? (src ? defaultLevel(describeGrowth(src, model.catalog)) : undefined); };
+    const previewLevelFor = (r: EffectNode) => { const d = describeGrowth(r, model.catalog); return d.type === 'dependent-effect' ? previewRef(r) : d.type === 'leveled' ? previewLevels[r.id!] ?? defaultLevel(d) : undefined; };
     const update = (row: EffectNode, d: GrowthDescriptor, n: number | null) => { if (!row.id || d.type !== 'leveled' || d.lockedLevel !== undefined) return; const field = row.kind === 'talent' ? 'talents' : 'skills', p = structuredClone(edit.progression); if (n === null) delete p[field][row.id]; else p[field][row.id] = { state: 'recorded', value: n }; onEdit({ ...edit, progression: p }); };
     const levelFor = (r: EffectNode): number | undefined => { const d = describeGrowth(r, model.catalog); if (d.type === 'dependent-effect' && d.sourceIds.length === 1) { const src = model.catalog.records[d.sourceIds[0]]; return src && describeGrowth(src, model.catalog).type === 'leveled' ? edit.progression[src.kind === 'talent' ? 'talents' : 'skills'][src.id!]?.value ?? defaultLevel(describeGrowth(src, model.catalog)) : undefined; } return d.type === 'leveled' ? d.lockedLevel ?? edit.progression[r.kind === 'talent' ? 'talents' : 'skills'][r.id!]?.value ?? d.min : undefined; };
     const growth = (r: EffectNode) => {
@@ -243,51 +256,87 @@ export class InventoryPreview extends React.Component<InventoryProps, { query: s
     }), model.catalog);
 
     const actorItem = model.catalog.items[id];
+    const actorSourceId = actorItem?.sourceId;
+    const relatedWheels = actorSourceId ? Object.values(model.catalog.items).filter(w => w.kind === 'wheel' && model.catalog.records[w.sourceId || '']?.ownerAwakenerId === actorSourceId) : [];
     return <>
-      <PageHeading eyebrow="" title="보유 관리" description="" />
+      <PageHeading eyebrow="" title="도감 · 보유" description="" />
       <div className="mp-inventory-layout">
         <section className="mp-panel mp-collection">
-          <div className="mp-collection-tabs" role="group" aria-label="보유 종류">
+          <div className="mp-collection-tabs" role="group" aria-label="항목 종류">
             {([['character', '각성체'], ['wheel', '명륜'], ['key', '은열쇠']] as const).map(([k, label]) => <button key={k} aria-pressed={kind === k} onClick={() => { this.setState({ query: '', realm: 'all', rarity: 'all', wheelStat: 'all', detailId: null }); onKind(k); }}>{label}</button>)}
           </div>
           {kind === 'character' && <div className="mp-realm-tabs" role="group" aria-label="계역 필터">{[['all', '전체'], ...Object.entries(REALMS)].map(([key, label]) => <button key={key} aria-pressed={realm === key} onClick={() => this.setState({ realm: key })}>{label}</button>)}</div>}
           <div className="mp-filter-bar">
-            <input aria-label="보유 목록 검색" placeholder="이름 검색" value={query} onChange={e => this.setState({ query: e.currentTarget.value })} />
+            <input aria-label="목록 검색" placeholder="이름 검색" value={query} onChange={e => this.setState({ query: e.currentTarget.value })} />
             {kind === 'wheel' && <>
               <select aria-label="명륜 등급 필터" value={rarity} onChange={e => this.setState({ rarity: e.currentTarget.value })}><option value="all">전체 등급</option>{['SSR', 'SR', 'R', 'N'].map(r => <option key={r} value={r}>{r}</option>)}</select>
               <select aria-label="명륜 주 옵션 필터" value={wheelStat} onChange={e => this.setState({ wheelStat: e.currentTarget.value })}><option value="all">전체 옵션</option>{Object.entries(STAT_NAMES).map(([sid, label]) => <option key={sid} value={sid}>{label}</option>)}</select>
             </>}
             <label className="mp-check-inline"><input type="checkbox" checked={onlyOwned} onChange={e => this.setState({ onlyOwned: e.currentTarget.checked })} /> 보유만 보기</label>
-            {kind === 'wheel' && <button className="mp-plain" disabled={busy} onClick={() => this.setState({ bulkWheelOpen: true })}>SR/R 일괄 등록</button>}
-            {kind === 'key' && <button className="mp-plain" disabled={busy || Object.values(model.catalog.items).filter(i => i.kind === 'key').every(i => data.inventory[i.id]?.owned)} onClick={() => void command({ type: 'bulk-keys', ids: Object.values(model.catalog.items).filter(i => i.kind === 'key').map(i => i.id) })}>은열쇠 전체 보유 등록</button>}
+            <label className="mp-check-inline"><input type="checkbox" checked={codexView} onChange={e => this.setState({ codexView: e.currentTarget.checked })} /> 간략 보기</label>
+            {kind === 'wheel' && !codexView && <button className="mp-plain" disabled={busy} onClick={() => this.setState({ bulkWheelOpen: true })}>SR/R 일괄 등록</button>}
+            {kind === 'key' && !codexView && <button className="mp-plain" disabled={busy || Object.values(model.catalog.items).filter(i => i.kind === 'key').every(i => data.inventory[i.id]?.owned)} onClick={() => void command({ type: 'bulk-keys', ids: Object.values(model.catalog.items).filter(i => i.kind === 'key').map(i => i.id) })}>은열쇠 전체 보유 등록</button>}
           </div>
           <div className={'mp-collection-grid mp-inventory-tiles mp-tiles-' + kind}>
             {visibleItems.map(i => {
               const isOwned = !!data.inventory[i.id]?.owned;
-              return <article className={'mp-collection-tile mp-inventory-tile' + (isOwned ? '' : ' is-unowned')} key={i.id}>
+              return <article className={'mp-collection-tile mp-inventory-tile' + (!codexView && !isOwned ? ' is-unowned' : '')} key={i.id}>
                 <div className="mp-inventory-tile-art">
-                  <button className="mp-tile-art-button" aria-label={`${model.name(i)} 세부 정보`} onClick={() => kind === 'character' ? onActor(i.id) : this.setState({ detailId: i.id })}><Thumb model={model} item={i} size={100} /></button>
-                  <label className="mp-owned-check" title={`${model.name(i)} 보유`}><input type="checkbox" aria-label={`${model.name(i)} 보유`} checked={isOwned} disabled={busy} onChange={e => void command({ type: 'set-owned', id: i.id, owned: e.currentTarget.checked, confirmed: true })} /></label>
+                  <button className="mp-tile-art-button" aria-label={`${model.name(i)} 세부 정보`} onClick={() => kind === 'character' ? onActor(i.id) : this.setState({ detailId: i.id })}><Thumb model={model} item={i} size={kind === 'wheel' ? 124 : 100} /></button>
+                  {!codexView && <label className="mp-owned-check" title={`${model.name(i)} 보유`}><input type="checkbox" aria-label={`${model.name(i)} 보유`} checked={isOwned} disabled={busy} onChange={e => void command({ type: 'set-owned', id: i.id, owned: e.currentTarget.checked, confirmed: true })} /></label>}
                 </div>
                 <button className="mp-tile-caption" onClick={() => kind === 'character' ? onActor(i.id) : this.setState({ detailId: i.id })} title={model.name(i)}>
                   <b>{model.name(i)}</b>
-                  <small>{kind === 'character' ? characterMeta(model, i.id) : kind === 'wheel' ? wheelOption(model, i.id) : ''}</small>
+                  <small>{kind === 'character' ? characterMeta(model, i.id) : kind === 'wheel' ? `${i.rarity || ''} · ${wheelOption(model, i.id)}` : ''}</small>
                 </button>
-                {kind !== 'key' && isOwned && <div className="mp-tile-exalt"><StepSlider label="계령" ariaLabel={`${model.name(i)} 계령`} min={0} max={15} value={this.props.wheelValue(i.id) ?? data.inventory[i.id].exalt} onChange={v => v !== null && this.props.onWheel(i.id, v)} compact /></div>}
+                {!codexView && kind !== 'key' && isOwned && <div className="mp-tile-exalt"><StepSlider label="계령" ariaLabel={`${model.name(i)} 계령`} min={0} max={15} value={this.props.wheelValue(i.id) ?? data.inventory[i.id].exalt} onChange={v => v !== null && this.props.onWheel(i.id, v)} compact /></div>}
               </article>;
             })}
           </div>
           {!visibleItems.length && <p className="mp-empty">표시할 항목이 없습니다.</p>}
           {bulkWheelOpen && <BulkWheelDialog model={model} data={data} busy={busy} onApply={ids => void command({ type: 'bulk-wheels', ids })} onClose={() => this.setState({ bulkWheelOpen: false })} />}
-          {this.state.detailId && model.catalog.items[this.state.detailId]?.kind === kind && <InventoryItemDialog model={model} data={data} item={model.catalog.items[this.state.detailId]} exalt={this.props.wheelValue(this.state.detailId)} busy={busy} onOwned={owned => void command({ type: 'set-owned', id: this.state.detailId!, owned, confirmed: true })} onExalt={value => this.props.onWheel(this.state.detailId!, value)} onClose={() => this.setState({ detailId: null })} />}
+          {this.state.detailId && model.catalog.items[this.state.detailId]?.kind === kind && <InventoryItemDialog model={model} data={data} item={model.catalog.items[this.state.detailId]} exalt={this.props.wheelValue(this.state.detailId)} note={noteFor?.(this.state.detailId) ?? data.notes[this.state.detailId] ?? ''} onNote={onNoteFor ? v => onNoteFor(this.state.detailId!, v) : undefined} onActor={actorId => { this.setState({ detailId: null }); onKind('character'); onActor(actorId); }} busy={busy} onOwned={owned => void command({ type: 'set-owned', id: this.state.detailId!, owned, confirmed: true })} onExalt={value => this.props.onWheel(this.state.detailId!, value)} onClose={() => this.setState({ detailId: null })} />}
         </section>
-        {!listOnly && <ModalDialog key={id} title={actorItem ? `${model.name(actorItem)} 보유 정보` : '각성체 보유 정보'} className="mp-large-dialog" action={<>{onSimulator && <button className="mp-plain" onClick={onSimulator}>스탯 시뮬레이터 ↗</button>}<button className="mp-plain" onClick={onCodex}>도감 열람 ↗</button></>} onClose={onBack}>
+        {!listOnly && <ModalDialog key={id} title={actorItem ? model.name(actorItem) : '각성체 정보'} className="mp-large-dialog" action={<>{onSimulator && <button className="mp-plain" onClick={onSimulator}>스탯 시뮬레이터 ↗</button>}</>} onClose={onBack}>
           <section className="mp-inventory-content">
-            <Profile model={model} data={data} id={id} editing />
+            <Profile model={model} data={data} id={id} editing={effectiveTab === 'edit'} />
             <div className="mp-row mp-between mp-wrap">
-              <button className={owned ? '' : 'mp-primary'} onClick={() => { void command({ type: 'set-owned', id, owned: !owned, confirmed: true }); }}>{owned ? '보유 해제' : '보유 등록'}</button>
+              <div className="mp-row mp-wrap">
+                <button className={owned ? '' : 'mp-primary'} onClick={() => { void command({ type: 'set-owned', id, owned: !owned, confirmed: true }); }}>{owned ? '보유 해제' : '보유 등록'}</button>
+                {relatedWheels.map(w => <button key={w.id} type="button" className="mp-plain" onClick={() => { onKind('wheel'); this.setState({ detailId: w.id }); }}>전용 명륜: {model.name(w)} ↗</button>)}
+              </div>
+              <div className="sim-mode-switch" role="group" aria-label="열람 모드">
+                <button type="button" aria-pressed={effectiveTab === 'codex'} onClick={() => this.setState({ detailTab: 'codex' })}>도감 미리보기</button>
+                <button type="button" aria-pressed={effectiveTab === 'edit'} disabled={!owned} onClick={() => this.setState({ detailTab: 'edit' })}>내 육성 편집</button>
+              </div>
             </div>
-            {!owned ? <div className="mp-panel mp-empty">보유 등록을 하면 육성 정보를 입력할 수 있습니다.</div> : <>
+            {effectiveTab === 'codex' ? <>
+              <div className="mp-codex-tools">
+                <span className="mp-tag">도감 열람용 미리보기</span>
+                <button onClick={() => { const next = { ...previewLevels }; rows.forEach(r => { const v = actualLevel(r, data, id); if (v !== undefined) next[r.id!] = v; }); this.setState({ previewLevels: next }); }} disabled={!owned}>보유 레벨 불러오기</button>
+                <button className="mp-plain" onClick={() => this.setState({ previewLevels: {} })}>미리보기 초기화</button>
+              </div>
+              <section className="mp-panel mp-codex-section">
+                <h2>공통 특성</h2>
+                <div className="mp-talent-grid">{talents.filter(r => r.family !== 'passive').map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={previewLevelFor} level={previewLevels[r.id!]} change={n => this.setState({ previewLevels: { ...previewLevels, [r.id!]: n } })} />)}</div>
+              </section>
+              {talents.some(r => r.family === 'passive') && <section className="mp-panel mp-codex-section">
+                <h2>고유 특성</h2>
+                {talents.filter(r => r.family === 'passive').map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={previewLevelFor} allowSlider={false} />)}
+              </section>}
+              <section className="mp-panel mp-codex-section">
+                <div className="mp-row mp-between mp-wrap">
+                  <h2>스킬</h2>
+                  <button className="mp-plain" onClick={() => { const next = { ...previewLevels }; skills.forEach(r => { if (describeGrowth(r, model.catalog).type === 'leveled') next[r.id!] = 6; }); this.setState({ previewLevels: next }); }}>모두 최대 레벨</button>
+                </div>
+                <div className="mp-skill-grid">{skills.filter(r => ['Strike', 'Defense', 'Skill1', 'Skill2'].includes(r.slot || '')).map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={previewLevelFor} level={previewLevels[r.id!]} change={n => this.setState({ previewLevels: { ...previewLevels, [r.id!]: n } })} />)}</div>
+                <div className="mp-wide-skills">{skills.filter(r => !['Strike', 'Defense', 'Skill1', 'Skill2', 'AbsoluteAxiom'].includes(r.slot || '')).map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={previewLevelFor} level={previewLevels[r.id!]} change={n => this.setState({ previewLevels: { ...previewLevels, [r.id!]: n } })} />)}</div>
+              </section>
+              <section className="mp-panel mp-codex-section">
+                <h2>계령 효과</h2>
+                {enlightens.map(r => <EffectBlock key={r.id} model={model} row={r} levelFor={previewLevelFor} referenceLevel={previewRef(r)} allowSlider={false} />)}
+              </section>
+            </> : <>
               <section className="mp-panel">
                 <h2>기본 육성</h2>
                 <div className="mp-basic-growth">
@@ -311,6 +360,10 @@ export class InventoryPreview extends React.Component<InventoryProps, { query: s
                 <div className="mp-growth-grid">{skills.map(growth)}</div>
               </section>
             </>}
+            {onNoteFor && <section className="mp-panel">
+              <h2>개인 메모</h2>
+              <textarea aria-label="개인 메모" placeholder="각성체 운용 메모를 남겨 보세요." value={noteFor?.(id) ?? data.notes[id] ?? ''} maxLength={10000} onChange={e => onNoteFor(id, e.currentTarget.value)} />
+            </section>}
           </section>
         </ModalDialog>}
       </div>

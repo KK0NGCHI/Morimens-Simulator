@@ -6,6 +6,7 @@ import type { Command } from '../../lib/planner/storage/commands.ts';
 import { fmt, newPreset, ROMAN, STAT_NAMES } from './model.ts';
 import type { PreviewModel } from './model.ts';
 import { EffectDescription, PageHeading, Selector, StepSlider, Thumb } from './shared.tsx';
+import { OtherCodex } from './OtherCodex.tsx';
 const STATUS = { owned: '보유', planned: '계획', unclassified: '미분류' };
 const opts = (ids: readonly StatId[]) => [{ value: '', label: '미설정' }, ...ids.map(id => ({ value: id, label: STAT_NAMES[id] }))];
 
@@ -60,13 +61,21 @@ type Props = {
   onSetFilter: (v: string) => void;
   dirty: boolean;
   busy: boolean;
+  viewMode?: 'presets' | 'codex';
+  onViewMode?: (m: 'presets' | 'codex') => void;
+  codexItemId?: string;
+  onCodexItem?: (id?: string) => void;
+  codexNote?: string;
+  onCodexNote?: (v: string) => void;
 };
 
-export class CovenantPreview extends React.Component<Props, { statusFilter: 'all' | Preset['status'] }> {
-  state = { statusFilter: 'all' as 'all' | Preset['status'] };
+export class CovenantPreview extends React.Component<Props, { statusFilter: 'all' | Preset['status']; localView: 'presets' | 'codex' }> {
+  state = { statusFilter: 'all' as 'all' | Preset['status'], localView: 'presets' as 'presets' | 'codex' };
   render() {
-    const { model, data, presetId, preset, onPreset, onEdit, command, partIndex, onPart, guidePart, onGuidePart, guideLevel, onGuideLevel, query, onQuery, setFilter, onSetFilter, busy } = this.props;
-    const { statusFilter } = this.state;
+    const { model, data, presetId, preset, onPreset, onEdit, command, partIndex, onPart, guidePart, onGuidePart, guideLevel, onGuideLevel, query, onQuery, setFilter, onSetFilter, busy, viewMode, onViewMode, codexItemId, onCodexItem, codexNote, onCodexNote } = this.props;
+    const { statusFilter, localView } = this.state;
+    const activeView = viewMode ?? localView;
+    const setView = (m: 'presets' | 'codex') => { if (onViewMode) onViewMode(m); else this.setState({ localView: m }); };
     const sets = Object.values(model.catalog.items).filter(i => i.kind === 'covenant');
     const setLabel = (p: Preset) => model.catalog.items[p.setId] ? model.name(model.catalog.items[p.setId]) : p.customSet || p.setId || '미설정';
     const create = async () => { const id = crypto.randomUUID(); if (await command({ type: 'create-preset', preset: newPreset(model.catalog, sets[0]?.id || '', id, '새 비밀계약') })) onPreset(id); };
@@ -83,8 +92,12 @@ export class CovenantPreview extends React.Component<Props, { statusFilter: 'all
     const visibleStats = STAT_IDS.filter(id => totals && [totals.mainBase, totals.subCurrent].some(v => Object.hasOwn(v, id)));
 
     return <>
-      <PageHeading eyebrow="" title="비밀계약" description="" action={<button className="mp-primary" disabled={busy} onClick={() => void create()}>＋ 새 프리셋</button>} />
-      <div className="mp-covenant-layout">
+      <PageHeading eyebrow="" title="비밀계약" description="" action={activeView === 'presets' ? <button className="mp-primary" disabled={busy} onClick={() => void create()}>＋ 새 프리셋</button> : undefined} />
+      <div className="mp-collection-tabs" role="group" aria-label="비밀계약 보기">
+        <button aria-pressed={activeView === 'presets'} onClick={() => setView('presets')}>내 프리셋</button>
+        <button aria-pressed={activeView === 'codex'} onClick={() => setView('codex')}>세트 도감</button>
+      </div>
+      {activeView === 'codex' ? <OtherCodex model={model} data={data} kind="covenant" itemId={codexItemId} onItem={id => onCodexItem?.(id)} note={codexNote ?? ''} onNote={v => onCodexNote?.(v)} /> : <div className="mp-covenant-layout">
         <aside className="mp-panel mp-preset-list">
           <div className="mp-row mp-between">
             <h2>내 프리셋</h2>
@@ -133,7 +146,7 @@ export class CovenantPreview extends React.Component<Props, { statusFilter: 'all
               </details>
             </div>
 
-            <details className="mp-preset-settings">
+            <details className="mp-preset-settings" open>
               <summary>프리셋 이름 · 세트 · 보유 상태 · 결속</summary>
               <div className="mp-preset-fields">
                 <label className="mp-field">
@@ -231,7 +244,7 @@ export class CovenantPreview extends React.Component<Props, { statusFilter: 'all
             <SetEffects model={model} preset={preset} />
           </aside>
         </> : <section className="mp-panel mp-empty">프리셋을 만들거나 선택해 주세요.</section>}
-      </div>
+      </div>}
     </>;
   }
 }
