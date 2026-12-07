@@ -516,15 +516,123 @@ body {
   margin-bottom: 0;
 }
 
-.mori-preview .mp-effect-attack-coefficient { color: var(--mp-effect-attack); font-weight: 700; }
-.mori-preview .mp-effect-defense-coefficient { color: var(--mp-effect-defense); font-weight: 700; }
-.mori-preview .mp-effect-health-coefficient { color: var(--mp-effect-health); font-weight: 700; }
-.mori-preview .mp-effect-aliemus { color: var(--mp-effect-aliemus); font-weight: 700; }
-.mori-preview .mp-effect-buff { color: var(--mp-effect-buff); font-weight: 700; }
+.mori-preview .mp-effect-attack-coefficient,
+.mori-preview .mp-effect-defense-coefficient,
+.mori-preview .mp-effect-health-coefficient,
+.mori-preview .mp-effect-aliemus,
+.mori-preview .mp-effect-buff,
 .mori-preview .mp-effect-debuff,
-.mori-preview .mp-effect-special-effect { color: var(--mp-effect-debuff); font-weight: 700; }
-.mori-preview .mp-effect-mechanic { color: var(--mp-effect-mechanic); font-weight: 700; }
-.mori-preview .mp-effect-skill-reference { color: inherit; font-weight: 650; }
+.mori-preview .mp-effect-special-effect,
+.mori-preview .mp-effect-mechanic,
+.mori-preview .mp-effect-skill-reference {
+  display: inline;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.mori-preview .mp-effect-attack-coefficient { color: var(--mp-effect-attack); background: var(--mp-effect-attack-bg); }
+.mori-preview .mp-effect-defense-coefficient { color: var(--mp-effect-defense); background: var(--mp-effect-defense-bg); }
+.mori-preview .mp-effect-health-coefficient { color: var(--mp-effect-health); background: var(--mp-effect-health-bg); }
+.mori-preview .mp-effect-aliemus { color: var(--mp-effect-aliemus); background: var(--mp-effect-aliemus-bg); }
+.mori-preview .mp-effect-buff { color: var(--mp-effect-buff); background: var(--mp-effect-buff-bg); }
+.mori-preview .mp-effect-debuff,
+.mori-preview .mp-effect-special-effect { color: var(--mp-effect-debuff); background: var(--mp-effect-debuff-bg); }
+.mori-preview .mp-effect-mechanic { color: var(--mp-effect-mechanic); background: var(--mp-effect-mechanic-bg); }
+.mori-preview .mp-effect-skill-reference { color: var(--mp-primary); background: var(--mp-effect-ref-bg); font-weight: 650; }
+
+/* HuijiWiki-style inline keyword definition tooltip */
+.mori-preview [class^="mp-effect-"].has-tip {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 2px;
+}
+.mori-preview [class^="mp-effect-"].has-tip:hover::after,
+.mori-preview [class^="mp-effect-"].has-tip:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  z-index: 1200;
+  width: max-content;
+  max-width: min(260px, 72vw);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--mp-inline-tip-bg);
+  color: var(--mp-inline-tip-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+/* Theme toggle & rarity pills */
+.mori-preview .mp-theme-toggle {
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: 6px;
+  background: var(--mp-surface);
+  color: var(--mp-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mori-preview .mp-theme-toggle:hover {
+  border-color: var(--mp-primary);
+  color: var(--mp-primary);
+}
+.mori-preview .mp-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--mp-line);
+}
+.mori-preview .mp-tip-head h3 { margin: 0 0 2px; font-size: 14px; }
+.mori-preview .mp-tip-head small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--mp-muted); }
+.mori-preview .mp-item-tooltip {
+  background: var(--mp-tip-bg);
+  border: 1px solid var(--mp-tip-border);
+  border-top: 3px solid var(--mp-primary);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: var(--mp-shadow);
+}
+.mori-preview .mp-item-tooltip[data-rarity="SSR"] { border-top-color: #d4942a; }
+.mori-preview .mp-item-tooltip[data-rarity="SR"] { border-top-color: #8b5cf6; }
+.mori-preview .mp-item-tooltip[data-rarity="R"] { border-top-color: #3b82f6; }
+.mori-preview .mp-rarity-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.mori-preview .mp-rarity-ssr { background: rgba(212, 148, 42, 0.16); color: #a66c0a; }
+.mori-preview[data-theme="dark"] .mp-rarity-ssr { color: #f3c15b; }
+.mori-preview .mp-rarity-sr { background: rgba(139, 92, 246, 0.15); color: #6d3cd4; }
+.mori-preview[data-theme="dark"] .mp-rarity-sr { color: #c4a6ff; }
+.mori-preview .mp-rarity-r { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+.mori-preview[data-theme="dark"] .mp-rarity-r { color: #7bb4ff; }
+.mori-preview .mp-rarity-n { background: var(--mp-subtle); color: var(--mp-muted); }
+
+/* Effect block card elevation */
+.mori-preview .mp-effect-block {
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-line);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
 
 /* Realm color tokens */
 .mori-preview .mp-realm-badge {

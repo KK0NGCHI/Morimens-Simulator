@@ -36,16 +36,75 @@
 
   /* Semantic effect colors (all WCAG AA >= 4.5:1) */
   --mp-effect-attack: #b03434;
+  --mp-effect-attack-bg: rgba(176, 52, 52, 0.09);
   --mp-effect-defense: #1c6473;
+  --mp-effect-defense-bg: rgba(28, 100, 115, 0.09);
   --mp-effect-health: #26694c;
-  --mp-effect-aliemus: #785715;
-  --mp-effect-buff: #246648;
-  --mp-effect-debuff: #7a3f88;
-  --mp-effect-mechanic: #8f4d28;
+  --mp-effect-health-bg: rgba(38, 105, 76, 0.09);
+  --mp-effect-aliemus: #8c5e08;
+  --mp-effect-aliemus-bg: rgba(140, 94, 8, 0.10);
+  --mp-effect-buff: #1e6b48;
+  --mp-effect-buff-bg: rgba(30, 107, 72, 0.10);
+  --mp-effect-debuff: #7a358c;
+  --mp-effect-debuff-bg: rgba(122, 53, 140, 0.10);
+  --mp-effect-mechanic: #8f4818;
+  --mp-effect-mechanic-bg: rgba(143, 72, 24, 0.10);
+  --mp-effect-ref-bg: rgba(29, 53, 87, 0.07);
+
+  /* Tooltip surface */
+  --mp-tip-bg: #ffffff;
+  --mp-tip-border: #c5ccd6;
+  --mp-inline-tip-bg: #182230;
+  --mp-inline-tip-ink: #f4f6f9;
 
   /* Realm indicator accents */
   --mp-realm-chaos: #8a5a18;
   --mp-realm-aequor: #1c6473;
   --mp-realm-caro: #a8323e;
   --mp-realm-ultra: #664285;
+}
+
+.mori-preview[data-theme="dark"] {
+  color-scheme: dark;
+  --mp-ink: #e8edf5;
+  --mp-muted: #9aa7b8;
+  --mp-primary: #7fb3ff;
+  --mp-hover: #a6caff;
+  --mp-accent: #e06c6c;
+  --mp-gold: #5cc995;
+  --mp-selected: rgba(127, 179, 255, 0.14);
+  --mp-bg: #0f141d;
+  --mp-surface: #171e2b;
+  --mp-subtle: #1f2838;
+  --mp-tint: #141a26;
+  --mp-border: #2c374c;
+  --mp-line: #232d3f;
+  --mp-danger: #f06e7b;
+  --mp-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  --mp-effect-attack: #ff8585;
+  --mp-effect-attack-bg: rgba(255, 133, 133, 0.14);
+  --mp-effect-defense: #66d4e8;
+  --mp-effect-defense-bg: rgba(102, 212, 232, 0.14);
+  --mp-effect-health: #66d9a3;
+  --mp-effect-health-bg: rgba(102, 217, 163, 0.14);
+  --mp-effect-aliemus: #f0c259;
+  --mp-effect-aliemus-bg: rgba(240, 194, 89, 0.14);
+  --mp-effect-buff: #69db9d;
+  --mp-effect-buff-bg: rgba(105, 219, 157, 0.14);
+  --mp-effect-debuff: #d68ef0;
+  --mp-effect-debuff-bg: rgba(214, 142, 240, 0.15);
+  --mp-effect-mechanic: #f2a666;
+  --mp-effect-mechanic-bg: rgba(242, 166, 102, 0.15);
+  --mp-effect-ref-bg: rgba(127, 179, 255, 0.14);
+
+  --mp-tip-bg: #1b2434;
+  --mp-tip-border: #384660;
+  --mp-inline-tip-bg: #0a0e15;
+  --mp-inline-tip-ink: #f1f5fa;
+
+  --mp-realm-chaos: #e3ad59;
+  --mp-realm-aequor: #59c8dc;
+  --mp-realm-caro: #e66b78;
+  --mp-realm-ultra: #b68ee0;
 }

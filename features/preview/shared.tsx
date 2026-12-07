@@ -1,7 +1,7 @@
 import React from 'react';
 import type { EffectNode, Item } from '../../lib/planner/domain/types.ts';
 import { semanticEffectLines } from './korean-effects.ts';
-import { buildVocabulary, namedCardControls } from './effect-keywords.ts';
+import { buildVocabulary, namedCardControls, KEYWORD_TOOLTIPS } from './effect-keywords.ts';
 import type { EffectVocabulary } from './effect-keywords.ts';
 import { imagePath } from './model.ts';
 import type { PreviewModel } from './model.ts';
@@ -87,7 +87,7 @@ function effectVocabulary(model?:PreviewModel,row?:EffectNode,controls:readonly 
  return words;
 }
 export function Effect({text,model,row,controls=[]}:{text:string;model?:PreviewModel;row?:EffectNode;controls?:readonly {key:string;text:string}[]}){
- return <div className="mp-effect">{semanticEffectLines(text,effectVocabulary(model,row,controls,text)).map((line,i)=><p key={i}>{line.map((part,j)=>part.category==='text'?part.text:<span className={'mp-effect-'+part.category} key={j}>{part.text}</span>)}</p>)}</div>;
+ return <div className="mp-effect">{semanticEffectLines(text,effectVocabulary(model,row,controls,text)).map((line,i)=><p key={i}>{line.map((part,j)=>{if(part.category==='text')return part.text;const tip=KEYWORD_TOOLTIPS[part.text];return <span className={'mp-effect-'+part.category+(tip?' has-tip':'')} data-tip={tip||undefined} tabIndex={tip?0:undefined} key={j}>{part.text}</span>;})}</p>)}</div>;
 }
 export function EffectDescription({model,row,level,parent,templateOwner}:{model:PreviewModel;row:EffectNode;level?:number;parent?:EffectNode;templateOwner?:EffectNode}){if(row.family==='soulforge_aptitude'&&level===0)return null;const r=model.resolver.resolve(row,level,parent,templateOwner);return <Effect text={r.text} model={model} row={row.ownerAwakenerId?row:parent||row} controls={r.semanticControls}/>;}
 export function Selector({ label, value, onChange, options, ariaLabel }: {
