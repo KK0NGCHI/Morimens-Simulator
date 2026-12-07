@@ -5,9 +5,10 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
+  gap: var(--mp-s2);
   padding: 0 var(--mp-s4);
   background: var(--mp-header-bg);
   backdrop-filter: blur(10px);
@@ -15,17 +16,24 @@
 }
 
 .mori-preview .mp-header nav {
+  grid-column: 2;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 150px));
-  width: min(100%, 600px);
+  grid-template-columns: repeat(4, minmax(0, 140px));
+  width: min(100%, 560px);
 }
 
 .mori-preview .mp-header-actions {
-  position: absolute;
-  right: var(--mp-s4);
+  grid-column: 3;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: var(--mp-s2);
+}
+
+@media (max-width: 900px) {
+  .mori-preview .mp-header .mp-save-status {
+    display: none;
+  }
 }
 
 .mori-preview .mp-save-status {
