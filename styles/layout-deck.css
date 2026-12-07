@@ -41,12 +41,18 @@
 .mori-preview .mp-deck-tab b {
   font-size: 13px;
   line-height: var(--mp-lh-tight);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .mori-preview .mp-deck-tab small {
   font-size: 11px;
   line-height: var(--mp-lh-tight);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -259,12 +265,18 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
   min-width: 0;
 }
 
 .mori-preview .mp-wheel-slot b {
   font-size: 11px;
   line-height: var(--mp-lh-tight);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
 }
 
 .mori-preview .mp-wheel-slot small {
@@ -298,14 +310,14 @@
 
 .mori-preview .mp-support-art {
   color: var(--mp-primary);
-  background: #e9eef3;
-  border: 1px solid #b8c4d0;
+  background: var(--mp-support-bg);
+  border: 1px solid var(--mp-support-border);
   display: grid !important;
   place-items: center;
 }
 
 .mori-preview .mp-locked-art {
-  color: #77828d;
+  color: var(--mp-locked-ink);
   background: var(--mp-subtle);
 }
 

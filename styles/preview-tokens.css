@@ -29,13 +29,16 @@
   --mp-lh-body: 1.5;
   --mp-lh-prose: 1.65;
 
-  /* Crisp editorial geometry */
-  --mp-radius-sm: 4px;
-  --mp-radius: 8px;
+  /* Crisp editorial geometry (two-tier radius: 3px controls / 6px containers) */
+  --mp-radius-sm: 3px;
+  --mp-radius: 6px;
   --mp-shadow: 0 10px 28px rgba(26, 36, 51, 0.14);
   --mp-card-shadow: 0 1px 2px rgba(26, 36, 51, 0.05);
   --mp-header-bg: rgba(255, 255, 255, 0.92);
   --mp-overlay-bg: rgba(255, 255, 255, 0.94);
+  --mp-support-bg: #e9eef3;
+  --mp-support-border: #b8c4d0;
+  --mp-locked-ink: #77828d;
 
   /* Semantic effect colors (all WCAG AA >= 4.5:1) */
   --mp-effect-attack: #b03434;
@@ -87,6 +90,9 @@
   --mp-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   --mp-header-bg: rgba(23, 30, 43, 0.92);
   --mp-overlay-bg: rgba(23, 30, 43, 0.94);
+  --mp-support-bg: #1f2b3d;
+  --mp-support-border: #3a4c66;
+  --mp-locked-ink: #8b9bb0;
 
   --mp-effect-attack: #ff8585;
   --mp-effect-attack-bg: rgba(255, 133, 133, 0.15);

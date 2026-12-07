@@ -27,15 +27,15 @@ function deckSummary(deck: Deck, model: PreviewModel) {
   return { filled, realmCounts, roleCounts };
 }
 
-type RenameProps = { deck: Deck; list?: boolean; selected?: boolean; summaryText?: string; hasIssue?: boolean; onSelect?: () => void; command: (c: Command) => Promise<boolean> };
+type RenameProps = { deck: Deck; displayNumber?: number; list?: boolean; selected?: boolean; summaryText?: string; hasIssue?: boolean; onSelect?: () => void; command: (c: Command) => Promise<boolean> };
 class DeckName extends React.Component<RenameProps, { editing: boolean; value: string }> {
   state = { editing: false, value: '' };
   private finish = () => { if (!this.state.editing) return; const n = this.state.value.trim(); this.setState({ editing: false }); if (n && n !== this.props.deck.name) void this.props.command({ type: 'rename-deck', id: this.props.deck.id, name: n }); };
   private begin = () => this.setState({ editing: true, value: this.props.deck.name });
   render() {
-    const { deck, list, selected, summaryText, hasIssue, onSelect } = this.props;
+    const { deck, displayNumber, list, selected, summaryText, hasIssue, onSelect } = this.props;
     if (this.state.editing) return <div className={list ? 'mp-deck-tab is-editing' : 'mp-deck-title-edit'}><input aria-label="덱 이름 수정" maxLength={36} autoFocus value={this.state.value} onFocus={e => e.currentTarget.select()} onChange={e => this.setState({ value: e.currentTarget.value })} onBlur={this.finish} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); this.finish(); } if (e.key === 'Escape') { e.preventDefault(); this.setState({ editing: false }); } }} /></div>;
-    return list ? <button aria-pressed={selected} className={'mp-deck-tab' + (selected ? ' is-selected' : '') + (hasIssue ? ' has-issue' : '')} onClick={onSelect} onDoubleClick={this.begin} onKeyDown={e => { if (e.key === 'F2') { e.preventDefault(); this.begin(); } }}><span className="mp-deck-number">{String(deck.id).padStart(2, '0')}</span><span><b>{deck.name}</b>{summaryText && <small>{summaryText}</small>}</span></button> : <h2 className="mp-deck-name" tabIndex={0} onDoubleClick={this.begin} onKeyDown={e => { if (e.key === 'F2' || e.key === 'Enter') { e.preventDefault(); this.begin(); } }}>{deck.name}</h2>;
+    return list ? <button aria-pressed={selected} className={'mp-deck-tab' + (selected ? ' is-selected' : '') + (hasIssue ? ' has-issue' : '')} onClick={onSelect} onDoubleClick={this.begin} onKeyDown={e => { if (e.key === 'F2') { e.preventDefault(); this.begin(); } }}><span className="mp-deck-number">{String(displayNumber ?? deck.id).padStart(2, '0')}</span><span><b>{deck.name}</b>{summaryText && <small>{summaryText}</small>}</span></button> : <h2 className="mp-deck-name" tabIndex={0} onDoubleClick={this.begin} onKeyDown={e => { if (e.key === 'F2' || e.key === 'Enter') { e.preventDefault(); this.begin(); } }}>{deck.name}</h2>;
   }
 }
 
@@ -64,7 +64,18 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
   importText: string;
   onImportText: (v: string) => void;
 }) {
+  const nextId = () => { const used = new Set(data.decks.map(d => d.id)); let id = 1; while (used.has(id)) id++; return id; };
+  const addNewDeck = async () => { const id = nextId(); if (await command({ type: 'add-deck' })) onDeck(id); };
   const deck = data.decks.find(d => d.id === deckId) || data.decks[0];
+  if (!deck) {
+    return <>
+      <PageHeading eyebrow="" title="D-Zone" description="" action={<button className="mp-primary" disabled={busy} onClick={() => void addNewDeck()}>＋ 새 덱</button>} />
+      <section className="mp-panel mp-empty mp-empty-decks">
+        <p>등록된 덱이 없습니다. 새 덱을 만들어 편성을 시작해 보세요.</p>
+        <button className="mp-primary" disabled={busy} onClick={() => void addNewDeck()}>＋ 첫 번째 덱 만들기</button>
+      </section>
+    </>;
+  }
   const allIssues = diagnoseDecks(data, model.catalog);
   const issues = allIssues.filter(i => i.deckId === deck.id);
   const chosen = target?.kind || 'character';
@@ -105,16 +116,16 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
   const roleSummary = ['공격형', '방어형', '보조형'].map(r => [r, currentSummary.roleCounts.get(r) ?? 0] as const).filter(([, c]) => c > 0).map(([r, c]) => `${r} ${c}`).join(' · ');
 
   return <>
-    <PageHeading eyebrow="" title="D-Zone" description="" action={<div className="mp-row mp-wrap"><button className="mp-plain" disabled={busy} onClick={() => void deckImage(data, model.catalog.items, model.name, i => imagePath(model, i)).then(blob => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'morimens-decks.png'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }).catch(e => alert(String(e.message || e)))}>전체 덱 PNG</button><button className="mp-primary" disabled={busy || data.decks.length >= 100} onClick={async () => { if (await command({ type: 'add-deck' })) onDeck(data.next); }}>＋ 새 덱</button></div>} />
+    <PageHeading eyebrow="" title="D-Zone" description="" action={<div className="mp-row mp-wrap"><button className="mp-plain" disabled={busy || !data.decks.length} onClick={() => void deckImage(data, model.catalog.items, model.name, i => imagePath(model, i)).then(blob => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'morimens-decks.png'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }).catch(e => alert(String(e.message || e)))}>전체 덱 PNG</button><button className="mp-primary" disabled={busy || data.decks.length >= 100} onClick={() => void addNewDeck()}>＋ 새 덱</button></div>} />
     <div className="mp-deck-layout">
       <aside className="mp-deck-sidebar mp-panel">
         <div className="mp-deck-list">
-          {data.decks.map(d => {
+          {data.decks.map((d, idx) => {
             const sum = deckSummary(d, model);
             const realmNames = [...sum.realmCounts.keys()].map(r => REALMS[r] || r).join('·');
             const tabMeta = `${sum.filled}/4${realmNames ? ' · ' + realmNames : ''}`;
             const tabIssue = allIssues.some(i => i.deckId === d.id);
-            return <DeckName key={d.id} deck={d} list selected={deck.id === d.id} summaryText={tabMeta} hasIssue={tabIssue} command={command} onSelect={() => { if (deck.id !== d.id) { onDeck(d.id); onTarget({ deckId: d.id, index: 0, slot: 0, kind: 'character' }); } }} />;
+            return <DeckName key={d.id} deck={d} displayNumber={idx + 1} list selected={deck.id === d.id} summaryText={tabMeta} hasIssue={tabIssue} command={command} onSelect={() => { if (deck.id !== d.id) { onDeck(d.id); onTarget({ deckId: d.id, index: 0, slot: 0, kind: 'character' }); } }} />;
           })}
         </div>
       </aside>
@@ -128,9 +139,9 @@ function DeckContent({ model, data, deckId, onDeck, target, onTarget, query, onQ
             <summary aria-label="덱 관리" title="더보기"><span aria-hidden="true">···</span></summary>
             <div>
               <button onClick={() => { const n = window.prompt('덱 이름', deck.name); if (n?.trim()) void command({ type: 'rename-deck', id: deck.id, name: n }); }}>이름 변경</button>
-              <button onClick={async () => { if (await command({ type: 'clone-deck', id: deck.id })) onDeck(data.next); }}>복제</button>
+              <button onClick={async () => { const id = nextId(); if (await command({ type: 'clone-deck', id: deck.id })) onDeck(id); }}>복제</button>
               <button onClick={() => { void command({ type: 'clear-deck', id: deck.id, confirmed: true }); }}>편성 비우기</button>
-              <button className="mp-danger" disabled={data.decks.length <= 5} onClick={() => { if (window.confirm('이 덱을 삭제할까요?')) void command({ type: 'delete-deck', id: deck.id, confirmed: true }); }}>삭제</button>
+              <button className="mp-danger" onClick={() => { if (window.confirm('이 덱을 삭제할까요?')) void command({ type: 'delete-deck', id: deck.id, confirmed: true }); }}>삭제</button>
             </div>
           </details>
           </div>

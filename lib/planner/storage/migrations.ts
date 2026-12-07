@@ -55,8 +55,7 @@ export function inspectAndMigrate(raw:string,catalog:Catalog,now:string):Migrati
     })as Deck['characters'];
     preserve(value,['id','name','stage','characters','key'],`decks/${index}`);x.decks.push(d);
   }
-  while(x.decks.length<5){const id=Math.max(0,...deckIds)+1;deckIds.add(id);x.decks.push(emptyDeck(id));warnings.push('padded_empty_deck');}
-  x.next=Math.max(...x.decks.map(d=>d.id))+1;
+  x.next=Math.max(0,...x.decks.map(d=>d.id))+1;
   const candidateBonds:[string,string][]=[];
   for(const [id,value]of Object.entries(original.inventory)) {
     if(!validId(id)||!plain(value)){orphan('inventory/'+id,value,'invalid_inventory_entry');continue;}

@@ -43,7 +43,7 @@ export class OtherCodex extends React.Component<Props,{query:string;exalt:number
      </button>;
     })}
    </div>:<div className={'mp-collection-grid mp-tiles-'+kind}>
-    {items.map(i=><article key={i.id} className="mp-collection-tile"><button onClick={()=>onItem(i.id)}><Thumb model={model} item={i} size={kind==='wheel'?116:100}/><b>{model.name(i)}</b>{kind==='wheel'&&<small>{i.rarity||''} · {wheelOption(model,i.id)}</small>}</button></article>)}
+    {items.map(i=><article key={i.id} className="mp-collection-tile"><button onClick={()=>onItem(i.id)}><Thumb model={model} item={i} size={kind==='wheel'?124:100}/><b>{model.name(i)}</b>{kind==='wheel'&&<small>{i.rarity||''} · {wheelOption(model,i.id)}</small>}</button></article>)}
    </div>}
    {!items.length&&<p className="mp-empty">검색 결과가 없습니다.</p>}
    {activeItem&&<ModalDialog key={activeItem.id} title={model.name(activeItem)} className="mp-codex-dialog" onClose={()=>onItem()}>

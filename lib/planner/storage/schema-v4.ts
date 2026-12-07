@@ -23,7 +23,7 @@ export function validateCanonical(input:unknown,catalog:Catalog):asserts input i
   assertJson(input);ensure(plain(input),'state_object');const x=input as unknown as PlannerV4;
   ensure(x.schemaVersion===4&&x.format==='morimens.planner'&&x.formatRevision===1,'unsupported_format');
   ensure(text(x.catalogVersion,240)&&Number.isSafeInteger(x.revision)&&x.revision>=0&&validId(x.commitId)&&(x.parentCommitId===null||validId(x.parentCommitId))&&text(x.updatedAt,100),'metadata');
-  ensure(Array.isArray(x.decks)&&x.decks.length>=5&&x.decks.length<=100,'deck_count');
+  ensure(Array.isArray(x.decks)&&x.decks.length<=100,'deck_count');
   const decks=new Set<number>();let maximum=0;
   for(const d of x.decks){ensure(plain(d)&&Number.isSafeInteger(d.id)&&d.id>0&&!decks.has(d.id)&&text(d.name,200)&&text(d.stage,500),'deck_shape');decks.add(d.id);maximum=Math.max(maximum,d.id);
     ensure(d.key===null||validId(d.key),'deck_key');ensure(Array.isArray(d.characters)&&d.characters.length===4,'member_count');

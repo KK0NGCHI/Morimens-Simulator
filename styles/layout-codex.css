@@ -9,8 +9,8 @@
 }
 
 .mori-preview .mp-collection-grid.mp-tiles-wheel {
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 10px 8px;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 14px 10px;
 }
 
 .mori-preview .mp-collection-grid.mp-tiles-key {
@@ -52,6 +52,12 @@
   max-width: 120px;
 }
 
+.mori-preview .mp-tiles-wheel .mp-collection-tile .mp-thumb,
+.mori-preview .mp-tiles-wheel .mp-collection-tile .mp-thumb-fallback {
+  aspect-ratio: 224 / 454;
+  max-width: 124px;
+}
+
 .mori-preview .mp-collection-tile b {
   font-size: 13px;
   line-height: var(--mp-lh-tight);
@@ -79,7 +85,7 @@
 
 .mori-preview .mp-tiles-wheel .mp-inventory-tile-art {
   aspect-ratio: 224 / 454;
-  max-width: 112px;
+  max-width: 124px;
 }
 
 .mori-preview .mp-inventory-tile .mp-tile-art-button {
@@ -346,16 +352,17 @@
 }
 
 .mori-preview .mp-growth-row {
-  padding: var(--mp-s4) 0;
-  border-top: 1px solid var(--mp-line);
+  padding: 12px 14px;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  background: var(--mp-tint);
   display: grid;
   gap: var(--mp-s2);
   min-width: 0;
 }
 
 .mori-preview .mp-inventory-talents .mp-growth-row {
-  border-top: 0;
-  padding: 0;
+  padding: 12px 14px;
 }
 
 .mori-preview .mp-basic-growth {

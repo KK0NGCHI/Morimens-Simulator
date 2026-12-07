@@ -17,7 +17,7 @@ test('all v3 existing exalt integers0..15 survive migration',()=>{
 });
 test('actual v05 key is preserved, malformed extras are archived, short deck lists pad without deleting IDs',async()=>{
   const raw=JSON.stringify({decks:[{id:8,name:'old',characters:[],key:null}],inventory:{c2:{owned:true,exalt:15}},unknownField:'untouched'});const kv=new MemoryKV();kv.values.set(OLD_KEY,raw);const {repo,recovery}=setup(kv);
-  assert.equal(repo.getSnapshot().migration!.from,'v05');assert.equal((await repo.commitMigration(true)).ok,true);assert.equal(kv.getItem(OLD_KEY),raw);const s=repo.getSnapshot().confirmed!;assert.equal(s.decks.length,5);assert.equal(s.decks[0].id,8);assert.equal(s.inventory.c2.exalt,15);assert.ok([...recovery.entries.values()].some(e=>e.sourceKey===OLD_KEY&&e.raw===raw));
+  assert.equal(repo.getSnapshot().migration!.from,'v05');assert.equal((await repo.commitMigration(true)).ok,true);assert.equal(kv.getItem(OLD_KEY),raw);const s=repo.getSnapshot().confirmed!;assert.equal(s.decks.length,1);assert.equal(s.decks[0].id,8);assert.equal(s.inventory.c2.exalt,15);assert.ok([...recovery.entries.values()].some(e=>e.sourceKey===OLD_KEY&&e.raw===raw));
 });
 test('v2 mixed sets split losslessly through complete legacy archive, including targets and extra substats',()=>{
   const v=legacyV3();const piece=(id:string,slot:number,setId:string)=>({id,slot,setId,customSet:'',status:'planned',upgradeLevel:12,mainStat:{statId:'crit',value:99},subStats:[{statId:'crit',value:.2},{statId:'critDmg',value:.6},{statId:'amp',value:.4},{statId:'sigil',value:.3}],target:{statId:'amp',value:1},note:'part memo'});
