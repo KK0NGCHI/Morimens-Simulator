@@ -381,7 +381,7 @@
     },
     {
       "id": "c48",
-      "name": "우브하시",
+      "name": "유우하시",
       "kind": "character",
       "img": "assets/우브하시.webp",
       "realm": "caro",
@@ -498,6 +498,14 @@
       "img": "assets/윙클.webp",
       "realm": "ultra",
       "sourceId": "awakener-0053"
+    },
+    {
+      "id": "c63",
+      "name": "신왕·툴루",
+      "kind": "character",
+      "img": "assets/imported/tulu-godking.webp",
+      "realm": "aequor",
+      "sourceId": "awakener-0063"
     },
     {
       "id": "w1",
@@ -1229,6 +1237,36 @@
       "sourceId": "wheel-0183"
     },
     {
+      "id": "w_skey_0184",
+      "name": "다음 비 오는 날",
+      "nameEn": "Next Time It Rains",
+      "kind": "wheel",
+      "rarity": "SSR",
+      "mainStatType": "영역 숙련",
+      "img": "assets/imported/Weapon_Full_JP13.webp",
+      "sourceId": "wheel-0184"
+    },
+    {
+      "id": "w_skey_0185",
+      "name": "잠들지 않는 소망",
+      "nameEn": "A Sleepless Wish",
+      "kind": "wheel",
+      "rarity": "SSR",
+      "mainStatType": "광기 회복",
+      "img": "assets/imported/Weapon_Full_O01EX.webp",
+      "sourceId": "wheel-0185"
+    },
+    {
+      "id": "w_skey_0187",
+      "name": "미답의 땅",
+      "nameEn": "A Shore Unreached",
+      "kind": "wheel",
+      "rarity": "SSR",
+      "mainStatType": "크리티컬 확률",
+      "img": "assets/imported/Weapon_Full_ZL09.webp",
+      "sourceId": "wheel-0187"
+    },
+    {
       "id": "w82",
       "name": "책임의 무게",
       "kind": "wheel",
@@ -1679,6 +1717,16 @@
       "sourceId": "wheel-0182"
     },
     {
+      "id": "w_skey_0186",
+      "name": "불멸의 꿈",
+      "nameEn": "A Deathless Dream",
+      "kind": "wheel",
+      "rarity": "SR",
+      "mainStatType": "광기 회복",
+      "img": "assets/imported/Weapon_Full_SR38.webp",
+      "sourceId": "wheel-0186"
+    },
+    {
       "id": "w132",
       "name": "폭식",
       "kind": "wheel",
@@ -1821,6 +1869,26 @@
       "rarity": "R",
       "mainStatType": "검은 인장 드롭",
       "sourceId": "wheel-0076"
+    },
+    {
+      "id": "w_skey_0048",
+      "name": "아직 보내지 않은 꽃",
+      "nameEn": "Unsent Flowers",
+      "kind": "wheel",
+      "rarity": "N",
+      "mainStatType": "은열쇠 충전",
+      "img": "assets/imported/Weapon_Full_N01.webp",
+      "sourceId": "wheel-0048"
+    },
+    {
+      "id": "w_skey_0049",
+      "name": "진창을 밟고 있는 장미",
+      "nameEn": "Roses in Mud",
+      "kind": "wheel",
+      "rarity": "N",
+      "mainStatType": "은열쇠 충전",
+      "img": "assets/imported/Weapon_Full_N02.webp",
+      "sourceId": "wheel-0049"
     },
     {
       "id": "k1",
@@ -2157,77 +2225,6 @@
       "name": "거짓이 아닌 것",
       "kind": "key",
       "img": "assets/거짓이아닌것.webp"
-    },
-    {
-      "id": "w_skey_0048",
-      "name": "Unsent Flowers",
-      "nameEn": "Unsent Flowers",
-      "kind": "wheel",
-      "rarity": "N",
-      "mainStatType": "은열쇠 충전",
-      "img": "assets/imported/Weapon_Full_N01.webp",
-      "sourceId": "wheel-0048",
-      "translationPending": true
-    },
-    {
-      "id": "w_skey_0049",
-      "name": "Roses in Mud",
-      "nameEn": "Roses in Mud",
-      "kind": "wheel",
-      "rarity": "N",
-      "mainStatType": "은열쇠 충전",
-      "img": "assets/imported/Weapon_Full_N02.webp",
-      "sourceId": "wheel-0049",
-      "translationPending": true
-    },
-    {
-      "id": "w_skey_0184",
-      "name": "Next Time It Rains",
-      "nameEn": "Next Time It Rains",
-      "kind": "wheel",
-      "rarity": "SSR",
-      "mainStatType": "영역 숙련",
-      "img": "assets/imported/Weapon_Full_JP13.webp",
-      "sourceId": "wheel-0184",
-      "translationPending": true
-    },
-    {
-      "id": "c63",
-      "name": "신왕·툴루",
-      "kind": "character",
-      "img": "assets/imported/tulu-godking.webp",
-      "realm": "aequor",
-      "sourceId": "awakener-0063"
-    },
-    {
-      "id": "w_skey_0185",
-      "name": "잠들지 않는 소망",
-      "nameEn": "A Sleepless Wish",
-      "kind": "wheel",
-      "rarity": "SSR",
-      "mainStatType": "광기 회복",
-      "img": "assets/imported/Weapon_Full_O01EX.webp",
-      "sourceId": "wheel-0185"
-    },
-    {
-      "id": "w_skey_0186",
-      "name": "불멸의 꿈",
-      "nameEn": "A Deathless Dream",
-      "kind": "wheel",
-      "rarity": "SR",
-      "mainStatType": "광기 회복",
-      "img": "assets/imported/Weapon_Full_SR38.webp",
-      "sourceId": "wheel-0186"
-    },
-    {
-      "id": "w_skey_0187",
-      "name": "미답의 땅",
-      "nameEn": "A Shore Unreached",
-      "kind": "wheel",
-      "rarity": "SSR",
-      "mainStatType": "크리티컬 확률",
-      "img": "assets/imported/Weapon_Full_ZL09.webp",
-      "sourceId": "wheel-0187"
     },
     {
       "id": "k57",
