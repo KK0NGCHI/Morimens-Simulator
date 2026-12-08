@@ -158,6 +158,19 @@
   margin-bottom: 2px;
 }
 
+.mori-preview .sim-actor-meta {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.mori-preview .sim-context-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mp-s3);
+  align-items: end;
+}
+
 .mori-preview .sim-section {
   padding: var(--mp-s4) 0;
   border-bottom: 1px solid var(--mp-line);
@@ -365,10 +378,23 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 44px;
-  padding: 4px 2px;
+  min-height: 54px;
+  padding: 5px 3px;
   background: var(--mp-surface);
   border: 1px solid var(--mp-line);
+}
+
+.mori-preview .sim-part-stat {
+  font-size: 10px;
+  line-height: 1.15;
+  color: var(--mp-muted);
+  word-break: keep-all;
+  text-align: center;
+}
+
+.mori-preview .sim-part-tabs button[aria-pressed=true] .sim-part-stat {
+  color: var(--mp-accent);
+  font-weight: 700;
 }
 
 .mori-preview .sim-part-tabs button[aria-pressed=true] {
@@ -383,17 +409,31 @@
   padding: var(--mp-s2) 0 var(--mp-s1);
 }
 
-.mori-preview .sim-part-main,
-.mori-preview .sim-sub-edit {
+.mori-preview .sim-part-main-block {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--mp-s3);
-  align-items: end;
+  gap: var(--mp-s2);
+  padding-bottom: var(--mp-s3);
+  border-bottom: 1px solid var(--mp-line);
 }
 
-.mori-preview .sim-sub-edit {
-  padding-top: var(--mp-s2);
-  border-top: 1px solid var(--mp-line);
+.mori-preview .sim-part-heading {
+  font-size: 13px;
+  color: var(--mp-primary);
+}
+
+.mori-preview .sim-part-subs-block {
+  display: grid;
+  gap: var(--mp-s2);
+}
+
+.mori-preview .sim-sub-chip-row {
+  padding-bottom: var(--mp-s2);
+  border-bottom: 1px solid var(--mp-line);
+}
+
+.mori-preview .sim-sub-chip-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .mori-preview .sim-footer-actions {
@@ -406,6 +446,8 @@
 .mori-preview .sim-results {
   position: sticky;
   top: 62px;
+  max-height: calc(100dvh - 78px);
+  overflow-y: auto;
   display: grid;
   gap: var(--mp-s3);
 }
@@ -520,6 +562,11 @@
   width: min(880px, calc(100vw - 24px));
 }
 
+.mori-preview .sim-wheel-dialog-header {
+  padding: 0 0 var(--mp-s3);
+  margin-bottom: var(--mp-s3);
+}
+
 .mori-preview .sim-wheel-search {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 170px) auto;
@@ -575,6 +622,8 @@
   }
   .mori-preview .sim-results {
     position: static;
+    max-height: none;
+    overflow: visible;
     grid-column: 1 / -1;
   }
 }
@@ -591,10 +640,15 @@
   }
   .mori-preview .sim-level-row,
   .mori-preview .sim-growth,
+  .mori-preview .sim-context-row,
   .mori-preview .sim-equipped-wheels,
   .mori-preview .sim-part-main,
   .mori-preview .sim-sub-edit {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .sim-part-tabs,
+  .mori-preview .sim-bond-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .mori-preview .sim-wheel-search {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
