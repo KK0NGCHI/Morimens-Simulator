@@ -57,8 +57,12 @@
 
 .mori-preview .mp-preset-row:hover:not(:disabled) {
   background: transparent;
-  border-color: var(--mp-line);
+  border-color: var(--mp-border);
   color: inherit;
+}
+
+.mori-preview .mp-preset-row.is-selected {
+  box-shadow: inset 2px 0 0 var(--mp-accent);
 }
 
 .mori-preview .mp-preset-row > span:last-child {
@@ -91,7 +95,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--mp-s3);
-  padding-top: var(--mp-s2);
 }
 
 .mori-preview .mp-part-strip {
@@ -101,6 +104,7 @@
 }
 
 .mori-preview .mp-part-slot {
+  position: relative;
   padding: var(--mp-s2) var(--mp-s1);
   display: grid;
   justify-items: center;
@@ -109,6 +113,16 @@
   min-width: 0;
   border: 1px solid var(--mp-line);
   background: var(--mp-surface);
+}
+
+.mori-preview .mp-part-bond-tag {
+  font-size: 10px;
+  line-height: 1.2;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--mp-accent);
+  color: var(--mp-accent);
+  font-weight: 700;
 }
 
 .mori-preview .mp-part-slot b {
@@ -157,12 +171,101 @@
   align-items: end;
 }
 
-.mori-preview .mp-large-value {
-  font-size: 17px;
+.mori-preview .mp-main-value-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--mp-s2);
+  flex-wrap: wrap;
+}
+
+.mori-preview .mp-bonded-val {
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+.mori-preview .mp-bonded-val b {
+  color: var(--mp-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.mori-preview .mp-main-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-stat-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mori-preview .mp-stat-chip {
+  min-height: 32px;
+  padding: 5px 6px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-sm);
+  background: var(--mp-surface);
+  color: var(--mp-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: var(--mp-lh-tight);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.mori-preview .mp-main-chip {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 6px;
+}
+
+.mori-preview .mp-main-chip small {
+  font-size: 11px;
+  color: var(--mp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mori-preview .mp-stat-chip:hover:not(:disabled),
+.mori-preview .mp-rank-chip:hover:not(:disabled) {
+  border-color: var(--mp-accent);
+  color: var(--mp-accent);
+  background: var(--mp-tint);
+}
+
+.mori-preview .mp-stat-chip[aria-pressed=true],
+.mori-preview .mp-rank-chip[aria-pressed=true] {
+  background: var(--mp-selected);
+  border-color: var(--mp-accent);
+  color: var(--mp-accent);
+  font-weight: 750;
+}
+
+.mori-preview .mp-stat-chip[aria-pressed=true] small {
+  color: var(--mp-accent);
+}
+
+.mori-preview .mp-main-upgrade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--mp-s3);
+  align-items: end;
+}
+
+.mori-preview .mp-quick-levels {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(36px, 1fr));
+  gap: 4px;
+}
+
+.mori-preview .mp-sub-options {
+  display: grid;
+  gap: var(--mp-s2);
 }
 
 .mori-preview .mp-sub-row {
-  padding: var(--mp-s3) 0;
+  padding: var(--mp-s2) 0 var(--mp-s3);
   border-bottom: 1px solid var(--mp-line);
   display: grid;
   gap: var(--mp-s2);
@@ -173,15 +276,63 @@
   padding-bottom: 0;
 }
 
-.mori-preview .mp-option-field {
+.mori-preview .mp-sub-picker {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: var(--mp-s3);
+  gap: 8px;
 }
 
-.mori-preview .mp-option-field > small {
-  grid-column: 1 / -1;
+.mori-preview .mp-sub-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--mp-s2);
+  flex-wrap: wrap;
+}
+
+.mori-preview .mp-sub-title > b {
+  font-size: 13px;
+}
+
+.mori-preview .mp-sub-current {
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+.mori-preview .mp-clear-btn,
+.mori-preview .mp-compact-link {
+  font-size: 12px;
+  min-height: 24px;
+  padding: 2px 6px;
+}
+
+.mori-preview .mp-rank-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--mp-s2);
+}
+
+.mori-preview .mp-rank-label {
+  font-size: 12px;
+  color: var(--mp-muted);
+  white-space: nowrap;
+}
+
+.mori-preview .mp-rank-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mori-preview .mp-rank-chip {
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-sm);
+  background: var(--mp-surface);
+  color: var(--mp-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .mori-preview .mp-guide-details {
@@ -200,6 +351,8 @@
 .mori-preview .mp-covenant-summary {
   position: sticky;
   top: 62px;
+  max-height: calc(100dvh - 78px);
+  overflow-y: auto;
   display: grid;
   gap: var(--mp-s3);
 }
@@ -218,6 +371,12 @@
   border: 1px solid var(--mp-line);
   padding: var(--mp-s2);
   border-radius: var(--mp-radius);
+}
+
+.mori-preview .mp-bond-mini > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 .mori-preview .mp-set-effects {
@@ -381,6 +540,8 @@
   }
   .mori-preview .mp-covenant-summary {
     position: static;
+    max-height: none;
+    overflow: visible;
     grid-column: 1 / -1;
   }
 }
@@ -494,12 +655,17 @@
   .mori-preview .mp-growth-grid,
   .mori-preview .mp-basic-growth,
   .mori-preview .mp-main-fields,
+  .mori-preview .mp-main-upgrade,
   .mori-preview .mp-option-field,
   .mori-preview .mp-preset-fields,
   .mori-preview .mp-guide-controls,
   .mori-preview .mp-bulk-wheel-list,
   .mori-preview .mp-covenant-codex-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mori-preview .mp-main-chips,
+  .mori-preview .mp-stat-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mori-preview .mp-preset-rows {
     display: none;
@@ -519,6 +685,9 @@
   .mori-preview .mp-mobile-nav button {
     font-size: 10px;
     padding: 6px 1px;
+  }
+  .mori-preview .mp-rank-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

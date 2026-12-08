@@ -7,12 +7,12 @@ import type {EffectNode,PlannerV4,StatId} from '../../lib/planner/domain/types.t
 export type CodexKind='character'|'wheel'|'key'|'covenant';
 export const CODEX_KINDS: [CodexKind,string][]=[['character','각성체'],['wheel','명륜'],['key','은열쇠'],['covenant','비밀계약']];
 export function CodexTabs({kind,onKind}:{kind:CodexKind;onKind:(v:CodexKind)=>void}){return <div className="mp-collection-tabs" role="group" aria-label="도감 종류">{CODEX_KINDS.map(([k,n])=><button key={k} aria-pressed={k===kind} onClick={()=>onKind(k)}>{n}</button>)}</div>;}
-type Props={model:PreviewModel;data:PlannerV4;kind:Exclude<CodexKind,'character'>;itemId?:string;onItem:(id?:string)=>void;note:string;onNote:(s:string)=>void};
+type Props={model:PreviewModel;data:PlannerV4;kind:Exclude<CodexKind,'character'>;itemId?:string;onItem:(id?:string)=>void;note:string;onNote:(s:string)=>void;onCreatePreset?:(setId:string)=>void};
 export class OtherCodex extends React.Component<Props,{query:string;exalt:number;option:string;rarity:string}>{
  state={query:'',exalt:this.props.itemId?this.props.data.inventory[this.props.itemId]?.exalt??0:0,option:'all',rarity:'all'};
  componentDidUpdate(prev:Props){if(prev.kind!==this.props.kind||prev.itemId!==this.props.itemId)this.setState({exalt:this.props.itemId?this.props.data.inventory[this.props.itemId]?.exalt??0:0,query:prev.kind!==this.props.kind?'':this.state.query,option:prev.kind!==this.props.kind?'all':this.state.option,rarity:prev.kind!==this.props.kind?'all':this.state.rarity});}
  render(){
-  const {model,data,kind,itemId,onItem,note,onNote}=this.props;
+  const {model,data,kind,itemId,onItem,note,onNote,onCreatePreset}=this.props;
   const item=itemId?model.catalog.items[itemId]:undefined;
   const activeItem=item&&item.kind===kind?item:undefined;
   const {exalt,query,option,rarity}=this.state;
@@ -46,7 +46,7 @@ export class OtherCodex extends React.Component<Props,{query:string;exalt:number
     {items.map(i=><article key={i.id} className="mp-collection-tile"><button onClick={()=>onItem(i.id)}><Thumb model={model} item={i} size={kind==='wheel'?124:100}/><b>{model.name(i)}</b>{kind==='wheel'&&<small>{i.rarity||''} · {wheelOption(model,i.id)}</small>}</button></article>)}
    </div>}
    {!items.length&&<p className="mp-empty">검색 결과가 없습니다.</p>}
-   {activeItem&&<ModalDialog key={activeItem.id} title={model.name(activeItem)} className="mp-codex-dialog" onClose={()=>onItem()}>
+   {activeItem&&<ModalDialog key={activeItem.id} title={model.name(activeItem)} className="mp-codex-dialog" action={kind==='covenant'&&onCreatePreset?<button type="button" className="mp-primary" onClick={()=>onCreatePreset(activeItem.id)}>이 세트로 프리셋 만들기</button>:undefined} onClose={()=>onItem()}>
     <div className="other-codex">
      <div className="mp-row mp-wrap">
       <Thumb model={model} item={activeItem} size={96}/>
