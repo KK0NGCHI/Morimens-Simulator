@@ -8,7 +8,7 @@ import type { Command } from '../../lib/planner/storage/commands.ts';
 import { actorEffects, characterMeta, actorType, wheelOption, FAMILIES, FAMILY_NAMES, REALMS, SLOT_NAMES, SKILL_ORDER, STAT_NAMES } from './model.ts';
 import type { PreviewModel } from './model.ts';
 import { Effect, EffectDescription, ModalDialog, PageHeading, Selector, StepSlider, Thumb } from './shared.tsx';
-import { upgradePresentation } from './upgrade-presentation.ts';
+import { presentUpgrades } from './upgrade-presentation.ts';
 import type { CollectionKind } from './navigation.ts';
 import {InventoryItemDialog} from './InventoryItemDialog.tsx';
 export type GrowthEdit = {
@@ -44,14 +44,15 @@ function Profile({ model, data, id, editing = false }: { model: PreviewModel; da
 
 function UpgradeEffects({ model, row, level, levelFor }: { model: PreviewModel; row: EffectNode; level?: number; levelFor?: (r: EffectNode) => number | undefined }) {
   if (!row.upgrades?.length || (row.family === 'soulforge_aptitude' && level === 0)) return null;
-  return <div className="mp-upgrades" aria-label="강화 효과">{row.upgrades.map(u => {
-    const result = upgradePresentation(row, u, model.catalog), source = result.source;
+  const items = presentUpgrades(row, model.catalog, model.resolver, level, levelFor);
+  return <div className="mp-upgrades" aria-label="강화 효과">{items.map(item => {
+    const source = item.source;
     const label = source ? `${source.slot ? SLOT_NAMES[source.slot] || source.slot : source.family ? FAMILY_NAMES[source.family] || source.family : ''} · ${model.effectName(source)}`.replace(/^ · /, '') : '강화 효과';
-    const effective = result.linked && source ? levelFor?.(source) : level;
-    return <div className="mp-patch" key={u.id}><h4>{label}</h4>
-      {result.row && <EffectDescription model={model} row={result.row} level={effective} parent={result.parent} templateOwner={result.templateOwner} />}
-      {result.keywords.length > 0 && <Effect model={model} text={result.keywords.map(k => { const term = model.effectTerms?.[k.id] || model.effectTerms?.[k.id.replace(/^mechanic\./, '')] || ({ 'mechanic.retain': '유지', 'mechanic.prepare': '준비' } as Record<string, string>)[k.id] || k.id; return term + (k.value !== undefined ? ' ' + k.value : ''); }).join(' · ')} />}
-      {!result.row && !result.keywords.length && <small>연결된 효과</small>}
+    const refRow = item.linked && source ? source : row;
+    return <div className="mp-patch" key={item.upgrade.id}><h4>{label}</h4>
+      {item.text && <Effect model={model} text={item.text} row={refRow} controls={item.controls} />}
+      {item.keywords.length > 0 && <Effect model={model} text={item.keywords.map(k => { const term = model.effectTerms?.[k.id] || model.effectTerms?.[k.id.replace(/^mechanic\./, '')] || ({ 'mechanic.retain': '유지', 'mechanic.prepare': '준비' } as Record<string, string>)[k.id] || k.id; return term + (k.value !== undefined ? ' ' + k.value : ''); }).join(' · ')} />}
+      {!item.text && !item.keywords.length && <small>연결된 효과</small>}
     </div>;
   })}</div>;
 }

@@ -33,3 +33,10 @@ test('Miryam-style decimal coefficient strength reduction and multi-amount Aliem
  const v=styled('모든 적의 힘을 공격력의 12.5%/공격력의 31.25%/공격력의 62.5%만큼 임시로 줄인다. 광기 10/25/50을 획득한다.');assert.equal(v.find(x=>x.text==='힘')?.category,'debuff');assert.deepEqual(v.filter(x=>x.category==='aliemus').map(x=>x.text),['10/25/50']);
 });
 test('card references use explicit control plus card-count context and do not guess arbitrary status labels',()=>{const controls=[{key:'이단의 신앙',text:'이단의 신앙'},{key:'중독',text:'중독'},{key:'알 수 없는 효과',text:'알 수 없는 효과'}];assert.deepEqual(namedCardControls('이단의 신앙 1장을 손패에 넣는다. 중독을 부여한다. 알 수 없는 효과를 발동한다.',controls,buildVocabulary()),['이단의 신앙']);});
+test('koreanEffectText normalizes particles after resolved numbers, percentages, and prefixed damage types',()=>{
+ const v=styled('고정 피해 5000% 공격력을 입히고 광기 5을 획득한다. 은열쇠 에너지 100를 얻고 산출력 1를 소모해 3로 줄인다.');
+ assert.deepEqual(v.filter(x=>x.category==='attack-coefficient').map(x=>x.text),['[공격력 × 5000%]']);
+ assert.deepEqual(v.filter(x=>x.category==='aliemus').map(x=>x.text),['5']);
+ const lines=semanticEffectLines('고정 피해 5000% 공격력을 입히고 광기 5을 획득한다. 은열쇠 에너지 100를 얻고 산출력 1를 소모해 비용을 3로 줄인다.')[0].map(x=>x.text).join('');
+ assert.equal(lines,'[공격력 × 5000%]에 해당하는 고정 피해를 입히고 광기 5를 획득한다. 은열쇠 에너지 100을 얻고 산출력 1을 소모해 비용을 3으로 줄인다.');
+});
